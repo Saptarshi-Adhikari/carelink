@@ -20,7 +20,6 @@ import {
   Mic2,
   Radio,
   ShieldCheck,
-  Sparkles,
   Wifi,
   X,
   Volume2,
@@ -185,15 +184,15 @@ function CareSection() {
       <div className="care-heading">
         <motion.div {...reveal}>
           <p className="eyebrow"><span className="eyebrow-dot" /> THE CARELINK PROMISE</p>
-          <h2 id="care-title">Four small steps.<br /><em>A more connected day.</em></h2>
+          <h2 id="care-title">Eight connected stages.<br /><em>A safer path to help.</em></h2>
         </motion.div>
-        <motion.p className="section-intro" {...reveal}>CareLink is built around a human rhythm—not another screen to manage. Choose a step to see how it can support the person wearing it.</motion.p>
+        <motion.p className="section-intro" {...reveal}>From wearable readings to consent-led response and secure care history, each stage supports the person and their authorised care circle.</motion.p>
       </div>
       <div className="care-flow">
-        <div className="care-step-nav" role="tablist" aria-label="CARE flow steps">
-          {careSteps.map((item, index) => <button key={item.title} role="tab" id={`care-tab-${index}`} aria-controls="care-panel" aria-selected={stepIndex === index} onClick={() => setStepIndex(index)} className={stepIndex === index ? "care-step-button selected" : "care-step-button"}><span className="step-count">0{index + 1}</span><strong>{item.title}</strong><ChevronRight size={18} className="step-chevron" /></button>)}
+        <div className="care-step-nav" role="group" aria-label="MediSync CareLink workflow stages">
+          {careSteps.map((item, index) => <button key={item.title} id={`care-tab-${index}`} aria-pressed={stepIndex === index} onClick={() => setStepIndex(index)} className={stepIndex === index ? "care-step-button selected" : "care-step-button"}><span className="step-count">0{index + 1}</span><strong>{item.title}</strong><ChevronRight size={18} className="step-chevron" /></button>)}
         </div>
-        <motion.div className="care-step-panel" key={stepIndex} role="tabpanel" id="care-panel" aria-labelledby={`care-tab-${stepIndex}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32 }}>
+        <motion.div className="care-step-panel" key={stepIndex} aria-live="polite" aria-label={`Workflow stage ${stepIndex + 1}: ${step.title}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32 }}>
           <div className="step-illustration" aria-hidden="true"><div className={`step-orb step-orb-${stepIndex}`}><span>{stepIndex === 0 ? <Activity size={27} /> : stepIndex === 1 ? <CircleHelp size={27} /> : stepIndex === 2 ? <Heart size={27} /> : <AudioLines size={27} />}</span><i className="orb-ring ring-a" /><i className="orb-ring ring-b" /><i className="orb-dot dot-a" /><i className="orb-dot dot-b" /></div><span className="illustration-caption">{step.title.toUpperCase()} · WITH CARE</span></div>
           <div className="step-copy"><span className="overline">{step.kicker}</span><h3>{step.title} what matters.</h3><p>{step.body}</p>
             <div className="voice-demo"><span className="voice-icon"><Volume2 size={17} /></span><div><small>VOICE PROMPT</small><p>“{step.voice[language]}”</p></div><button onClick={speak} aria-label={`Hear ${step.title} example read aloud`} title="Hear this prompt"><Volume2 size={16} /></button></div>
@@ -208,22 +207,22 @@ function CareSection() {
 
 function PlatformSection() {
   const flow = [
-    { icon: <Radio size={20} />, index: "01", title: "CareLink device", copy: "Prototype sensors notice a suspected event." },
-    { icon: <Zap size={20} />, index: "02", title: "SOS / fall alert", copy: "A voice prompt asks if help is needed." },
-    { icon: <Wifi size={20} />, index: "03", title: "Shared care record", copy: "Demo architecture syncs for each role." },
-    { icon: <HeartPulse size={20} />, index: "04", title: "People who care", copy: "Patient, caregiver, clinician see the same event." },
+    { icon: <Radio size={20} />, index: "01", title: "ESP32 CareLink wearable", copy: "MAX30102 pulse / SpO₂ estimates, MPU6050 movement, OLED, buzzer, and physical SOS." },
+    { icon: <Bluetooth size={20} />, index: "02", title: "Android companion app", copy: "BLE device bridge; authenticated internet connection to the MediSync platform." },
+    { icon: <Wifi size={20} />, index: "03", title: "MediSync backend + Firebase", copy: "Compare readings with records, personal baselines, clinician thresholds, and signal quality." },
+    { icon: <HeartPulse size={20} />, index: "04", title: "Three response channels", copy: "Community dashboard · SMS / WhatsApp Business API · consent-led 112 calling workflow." },
   ];
   const stack = [
-    { icon: <Cpu size={17} />, name: "ESP32", role: "device & sensors" },
-    { icon: <Radio size={17} />, name: "Firebase", role: "proposed data platform" },
-    { icon: <Sparkles size={17} />, name: "Gemini AI", role: "record explanations" },
-    { icon: <Bluetooth size={17} />, name: "Wi-Fi / BLE", role: "device connectivity" },
+    { icon: <Cpu size={17} />, name: "ESP32 + sensors", role: "MAX30102 · MPU6050 · OLED" },
+    { icon: <Bluetooth size={17} />, name: "Android app", role: "BLE communication bridge" },
+    { icon: <Radio size={17} />, name: "MediSync + Firebase", role: "authenticated backend" },
+    { icon: <HeartPulse size={17} />, name: "Care network", role: "dashboard · SMS · WhatsApp · 112" },
   ];
   return (
     <section className="platform-section section-pad" id="platform" aria-labelledby="platform-title">
       <motion.div className="platform-heading" {...reveal}>
         <div><p className="eyebrow"><span className="eyebrow-dot" /> THE THREAD THAT CONNECTS</p><h2 id="platform-title">Many moving parts.<br /><em>One shared picture.</em></h2></div>
-        <p className="section-intro">A proposed open platform connects a simple device to a coordinated care circle. People remain at the centre; technology helps the handoff feel clearer.</p>
+        <p className="section-intro">The wearable connects by Bluetooth Low Energy to an Android app, then to an authenticated MediSync backend. A verified event can reach the care circle through three parallel response channels.</p>
       </motion.div>
       <motion.div className="architecture-panel" {...reveal}>
         <div className="architecture-topline"><span>HOW AN ALERT TRAVELS</span><span><span className="architecture-live" /> CONCEPT ARCHITECTURE</span></div>
@@ -233,7 +232,7 @@ function PlatformSection() {
         <div className="stack-line"><span className="stack-label">PROPOSED STACK</span>{stack.map((item) => <div className="stack-chip" key={item.name}>{item.icon}<span><strong>{item.name}</strong><small>{item.role}</small></span></div>)}</div>
       </motion.div>
       <div className="platform-footnote"><span><LockKeyhole size={16} /> Consent-first access</span><span><BatteryFull size={16} /> Low-power thinking</span><span><CircleHelp size={16} /> Human-led decisions</span></div>
-      <p className="source-note">This is a proposed technical architecture, not a live or production system. CareLink explains records and never diagnoses.</p>
+      <p className="source-note">Proposed prototype architecture only—not a live service. A sensor anomaly is not an emergency declaration; actual 112 dispatch requires the appropriate emergency-service process or authorised integration.</p>
     </section>
   );
 }

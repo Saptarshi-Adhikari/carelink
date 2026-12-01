@@ -469,7 +469,7 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
   .care-heading, .platform-heading, .trust-heading, .roadmap-heading, .section-heading { align-items: flex-start; flex-direction: column; gap: 16px; }
   .section-intro { max-width: 510px; }
   .care-flow { grid-template-columns: 1fr; }
-  .care-step-nav { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; border-right: 0; border-bottom: 1px solid #e2eae2; }
+  .care-step-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; border-right: 0; border-bottom: 1px solid #e2eae2; }
   .care-step-button { min-height: 53px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 3px; text-align: center; }
   .care-step-button + .care-step-button { margin-top: 0; }
   .care-step-button strong { flex: 0 1 auto; font-size: 10px; }
@@ -572,9 +572,10 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
   .platform-heading { gap: 13px; }
   .architecture-panel { padding: 15px 11px 12px; border-radius: 15px; }
   .architecture-topline { font-size: 7px; }.architecture-topline > span:last-child { font-size: 6px; }
-  .architecture-flow { gap: 7px; margin-top: 15px; }
-  .architecture-node { min-height: 143px; padding: 12px 10px; border-radius: 12px; }.architecture-index { top: 10px; right: 10px; }.architecture-icon { width: 32px; height: 32px; margin-bottom: 12px; }.architecture-node > strong { font-size: 9px; }.architecture-node > p { font-size: 8px; }
-  .architecture-arrow { right: -16px; width: 21px; height: 21px; }
+  .architecture-flow { grid-template-columns: 1fr; gap: 8px; margin-top: 15px; }
+  .architecture-node { min-height: 0; padding: 12px 10px; border-radius: 12px; }.architecture-index { top: 10px; right: 10px; }.architecture-icon { width: 32px; height: 32px; margin-bottom: 10px; }.architecture-node > strong { font-size: 10px; }.architecture-node > p { max-width: none; font-size: 9px; }
+  .architecture-arrow, .architecture-node:nth-child(2):after { display: none; }
+  .care-step-nav { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .stack-line { align-items: stretch; gap: 6px; }.stack-label { flex: 1 0 100%; }.stack-chip { flex: 1 0 calc(50% - 6px); min-height: 36px; padding: 5px 7px; }
   .stack-chip strong { font-size: 7px; }.stack-chip small { font-size: 6px; }
   .platform-footnote { gap: 9px 15px; }.platform-footnote span { font-size: 8px; }
