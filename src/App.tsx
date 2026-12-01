@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import {
   Accessibility,
@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import CareConsole from "./components/CareConsole";
 const PendantViewer = lazy(() => import("./components/PendantViewer"));
+const HeroPendantModel = lazy(() => import("./components/HeroPendant"));
 import { careSteps, type Language } from "./data";
 
 const reveal = {
@@ -103,6 +104,9 @@ function Header() {
 }
 
 function Hero() {
+  const [heroModelReady, setHeroModelReady] = useState(false);
+  const markHeroModelReady = useCallback(() => setHeroModelReady(true), []);
+
   return (
     <section className="hero-section" aria-labelledby="hero-title">
       <div className="hero-inner">
@@ -117,11 +121,12 @@ function Hero() {
           <div className="hero-proof"><span className="proof-avatars"><i>R</i><i>A</i><i>+</i></span><span>For the ones we care about.<br /><strong>And the ones who care for them.</strong></span></div>
         </motion.div>
 
-        <motion.div className="hero-art" {...reveal} transition={{ ...reveal.transition, delay: 0.12 }} aria-label="CareLink pendant concept illustration">
+        <motion.div className={`hero-art ${heroModelReady ? "has-hero-model" : ""}`} {...reveal} transition={{ ...reveal.transition, delay: 0.12 }} aria-label="CareLink pendant concept illustration">
           <div className="art-orbit art-orbit-one" /><div className="art-orbit art-orbit-two" />
           <div className="hero-art-header"><span><span className="hero-live-dot" /> CARELINK · CONCEPT 01</span><span>MADE FOR EVERYDAY CARE</span></div>
           <div className="art-sparkle sparkle-one">✳</div><div className="art-sparkle sparkle-two">✳</div>
           <div className="lanyard-loop"><span /></div>
+          <div className="hero-model-canvas" aria-hidden="true"><Suspense fallback={null}><HeroPendantModel onReady={markHeroModelReady} /></Suspense></div>
           <div className="hero-pendant">
             <div className="pendant-screw screw-one" /><div className="pendant-screw screw-two" />
             <div className="pendant-display"><span>CARELINK</span><div className="display-pulse"><HeartPulse size={23} /></div><b>72 <small>bpm</small></b><i>Tap to check in</i></div>
