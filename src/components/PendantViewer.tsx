@@ -351,6 +351,7 @@ export default function PendantViewer() {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const pendantGroupRef = useRef<THREE.Group | null>(null);
   const wearableGroupRef = useRef<THREE.Group | null>(null);
+  const pendingSelectionRef = useRef<string | null>(null);
   const isTransitioning = transitionDirection !== "idle";
   const selectedPart = parts.find((part) => part.id === selectedId) ?? null;
   const onModelStatus = useCallback((ready: boolean, failed: boolean) => { setModelReady(ready); setModelFailed(failed); }, []);
@@ -376,6 +377,7 @@ export default function PendantViewer() {
 
   const enterWearableStage = useCallback(() => {
     if (isTransitioning || stage === "wearable") return;
+    pendingSelectionRef.current = null;
     setSelectedId(null);
     setWireframe(false);
     setAutoRotate(false);
@@ -385,6 +387,17 @@ export default function PendantViewer() {
 
   const handleTransitionComplete = useCallback((target: "wearable" | "device") => {
     setTransitionDirection("idle");
+    const pendingId = pendingSelectionRef.current;
+    pendingSelectionRef.current = null;
+
+    if (target === "device" && pendingId) {
+      const part = parts.find((item) => item.id === pendingId);
+      setStage(part?.group === "inside" ? "parts" : "device");
+      setSelectedId(pendingId);
+      setView("front");
+      return;
+    }
+
     setStage(target);
     if (target === "device") setView("front");
   }, []);
@@ -392,14 +405,45 @@ export default function PendantViewer() {
   const handleSelect = useCallback((id: string) => {
     if (isTransitioning) return;
     if (stage === "wearable") {
+      pendingSelectionRef.current = id;
       enterDeviceStage();
       return;
     }
-    setSelectedId(id);
     setAutoRotate(false);
+    if (stage === "parts") {
+      setSelectedId((prev) => (prev === id ? null : id));
+      return;
+    }
+    setSelectedId((prev) => (prev === id ? null : id));
     const part = parts.find((item) => item.id === id);
     if (part?.group === "inside") setStage("parts");
   }, [enterDeviceStage, isTransitioning, stage]);
+
+  const navigateToStage = useCallback((target: ExperienceStage) => {
+    if (isTransitioning || target === stage) return;
+    if (target === "wearable") {
+      enterWearableStage();
+      return;
+    }
+    if (target === "device") {
+      if (stage === "wearable") {
+        enterDeviceStage();
+      } else {
+        setStage("device");
+        setSelectedId(null);
+        setView("front");
+      }
+      return;
+    }
+    // target === "parts"
+    if (stage === "wearable") {
+      pendingSelectionRef.current = "esp32";
+      enterDeviceStage();
+    } else {
+      setStage("parts");
+      setAutoRotate(false);
+    }
+  }, [enterDeviceStage, enterWearableStage, isTransitioning, stage]);
 
   const goToView = (next: Viewpoint) => {
     if (isTransitioning) return;
@@ -435,6 +479,11 @@ export default function PendantViewer() {
         <div className="explorer-main">
           <div className="viewer-topline">
             <span className="model-label"><span className="live-pulse" /> CARELINK / DEVICE 01</span>
+            <div className="stage-nav" role="navigation" aria-label="Product experience stages">
+              <button type="button" className={`stage-pill ${stage === "wearable" ? "is-active" : ""}`} onClick={() => navigateToStage("wearable")} disabled={isTransitioning} aria-current={stage === "wearable" ? "step" : undefined}>01 — WEARABLE</button>
+              <button type="button" className={`stage-pill ${stage === "device" ? "is-active" : ""}`} onClick={() => navigateToStage("device")} disabled={isTransitioning} aria-current={stage === "device" ? "step" : undefined}>02 — DEVICE</button>
+              <button type="button" className={`stage-pill ${stage === "parts" ? "is-active" : ""}`} onClick={() => navigateToStage("parts")} disabled={isTransitioning} aria-current={stage === "parts" ? "step" : undefined}>03 — INSIDE</button>
+            </div>
             <span className="scan-tag"><ScanLine size={13} /> SUPPLIED 3D SCAN</span>
           </div>
           <div className="viewer-stage" aria-label="Interactive three-dimensional CareLink pendant model">
@@ -448,12 +497,7 @@ export default function PendantViewer() {
                   </group>
                 )}
                 {stage !== "parts" ? (
-                  <group
-                    ref={pendantGroupRef}
-                    position={stage === "wearable" && !isTransitioning ? WEARABLE_CONFIG.pendant.position : [0, 0, 0]}
-                    rotation={stage === "wearable" && !isTransitioning ? WEARABLE_CONFIG.pendant.rotation : [0, 0, 0]}
-                    scale={stage === "wearable" && !isTransitioning ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale}
-                  >
+                  <group ref={pendantGroupRef}>
                     <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
                   </group>
                 ) : (
@@ -475,6 +519,7 @@ export default function PendantViewer() {
               <StageControls controlsRef={controlsRef} view={view} stage={stage} isTransitioning={isTransitioning} />
               <ExperienceTransition
                 direction={transitionDirection}
+                stage={stage}
                 pendantGroupRef={pendantGroupRef}
                 wearableGroupRef={wearableGroupRef}
                 controlsRef={controlsRef}
@@ -489,6 +534,13 @@ export default function PendantViewer() {
                 <button type="button" className="wearable-explore-btn" onClick={enterDeviceStage}>
                   Explore the CareLink pendant ↗
                 </button>
+              </div>
+            )}
+            {stage === "parts" && !isTransitioning && (
+              <div className="wearable-intro inside-intro">
+                <span className="overline">03 — INSIDE THE CARELINK PENDANT</span>
+                <h3>Every component has a purpose.</h3>
+                <p>Explore the internal technology behind the CareLink wearable.</p>
               </div>
             )}
             <div className="viewer-note"><Box size={14} /><span>{modelReady ? "Prototype scan loaded" : modelFailed ? "Illustrative 3D view" : "Preparing the supplied scan"}</span></div>
@@ -511,8 +563,18 @@ export default function PendantViewer() {
                     <ArrowLeft size={15} /> Back to wearable
                   </button>
                   <button className={autoRotate ? "control-pill is-active" : "control-pill"} onClick={() => { setAutoRotate((value) => !value); setSelectedId(null); }} aria-pressed={autoRotate} disabled={isTransitioning}><Rotate3D size={15} /> Auto</button>
-                  {stage === "device" && <button className={wireframe ? "control-pill is-active" : "control-pill"} onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} disabled={isTransitioning}><Cuboid size={15} /> Wireframe</button>}
-                  {stage === "parts" && <label className="explode-control"><ArrowDown size={14} /><span>Explode</span><input type="range" min="0" max="1" step="0.01" value={spread} onChange={(event) => setSpread(Number(event.target.value))} aria-label="Explode distance" disabled={isTransitioning} /></label>}
+                  {stage === "device" && (
+                    <>
+                      <button className={wireframe ? "control-pill is-active" : "control-pill"} onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} disabled={isTransitioning}><Cuboid size={15} /> Wireframe</button>
+                      <button type="button" className="control-pill is-active" onClick={() => toggleMode("parts")} disabled={isTransitioning}><Box size={15} /> Explore internal components</button>
+                    </>
+                  )}
+                  {stage === "parts" && (
+                    <>
+                      <button type="button" className="control-pill" onClick={() => toggleMode("device")} disabled={isTransitioning}><Activity size={15} /> Assemble device</button>
+                      <label className="explode-control"><ArrowDown size={14} /><span>Explode</span><input type="range" min="0" max="1" step="0.01" value={spread} onChange={(event) => setSpread(Number(event.target.value))} aria-label="Explode distance" disabled={isTransitioning} /><small className="explode-pct">{Math.round(spread * 100)}%</small></label>
+                    </>
+                  )}
                 </div>
               </>
             )}

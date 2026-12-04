@@ -1,6 +1,9 @@
 # ToDo
 
 ## Interactive 3D CareLink pendant explorer
+- [x] Display a procedural, faceless sculptural human mannequin wearing the CareLink pendant on a curved necklace strap (`01 — WEARABLE`).
+- [x] Provide a smooth cinematic camera and model transition between the wearable mannequin and assembled device (`02 — DEVICE`), including reverse navigation and `prefers-reduced-motion` support.
+- [x] Integrate the three-stage explorer (`01 — WEARABLE`, `02 — DEVICE`, `03 — INSIDE`) with `Explore internal components`, `Assemble device`, `Back to wearable`, and pending sidebar component selection.
 - [x] Explore the CareLink pendant in an interactive Three.js 3D viewer, with assembled and parts-breakdown modes, rotation, zoom, viewpoint controls, wireframe, and explode control.
 - [x] Select pendant components from a parts list or 3D hotspots to view their names, descriptions, and illustrative-model notes.
 

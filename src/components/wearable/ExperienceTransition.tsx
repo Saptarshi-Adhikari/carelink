@@ -8,6 +8,7 @@ export type TransitionDirection = "idle" | "to-device" | "to-wearable";
 
 export interface ExperienceTransitionProps {
   direction: TransitionDirection;
+  stage: "wearable" | "device" | "parts";
   pendantGroupRef: RefObject<THREE.Group | null>;
   wearableGroupRef: RefObject<THREE.Group | null>;
   controlsRef: RefObject<OrbitControlsImpl | null>;
@@ -39,6 +40,7 @@ function applyGroupOpacity(group: THREE.Group, opacity: number) {
 
 export default function ExperienceTransition({
   direction,
+  stage,
   pendantGroupRef,
   wearableGroupRef,
   controlsRef,
@@ -53,6 +55,21 @@ export default function ExperienceTransition({
   useEffect(() => {
     if (direction === "idle") {
       activeDirRef.current = "idle";
+      if (pendantGroupRef.current && stage !== "parts") {
+        const isWearable = stage === "wearable";
+        pendantGroupRef.current.position.copy(isWearable ? wearablePos : devicePos);
+        pendantGroupRef.current.rotation.set(
+          isWearable ? WEARABLE_CONFIG.pendant.rotation[0] : 0,
+          isWearable ? WEARABLE_CONFIG.pendant.rotation[1] : 0,
+          isWearable ? WEARABLE_CONFIG.pendant.rotation[2] : 0,
+        );
+        pendantGroupRef.current.scale.setScalar(
+          isWearable ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale,
+        );
+      }
+      if (wearableGroupRef.current) {
+        applyGroupOpacity(wearableGroupRef.current, stage === "wearable" ? 1 : 0);
+      }
       return;
     }
 
