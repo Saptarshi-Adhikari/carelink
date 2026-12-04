@@ -1,0 +1,137 @@
+import { useEffect, useRef, type RefObject } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { WEARABLE_CONFIG } from "./wearableConfig";
+
+export type TransitionDirection = "idle" | "to-device" | "to-wearable";
+
+export interface ExperienceTransitionProps {
+  direction: TransitionDirection;
+  pendantGroupRef: RefObject<THREE.Group | null>;
+  wearableGroupRef: RefObject<THREE.Group | null>;
+  controlsRef: RefObject<OrbitControlsImpl | null>;
+  onComplete: (target: "wearable" | "device") => void;
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+const wearablePos = new THREE.Vector3(...WEARABLE_CONFIG.pendant.position);
+const devicePos = new THREE.Vector3(0, 0, 0);
+const wearableCamPos = new THREE.Vector3(...WEARABLE_CONFIG.camera.wearable.position);
+const deviceCamPos = new THREE.Vector3(...WEARABLE_CONFIG.camera.device.position);
+const wearableTarget = new THREE.Vector3(...WEARABLE_CONFIG.camera.wearable.target);
+const deviceTarget = new THREE.Vector3(...WEARABLE_CONFIG.camera.device.target);
+
+function applyGroupOpacity(group: THREE.Group, opacity: number) {
+  const isTransparent = opacity < 0.999;
+  group.visible = opacity > 0.01;
+  group.traverse((child) => {
+    if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
+      child.material.transparent = isTransparent;
+      child.material.opacity = opacity;
+      child.material.depthWrite = !isTransparent;
+    }
+  });
+}
+
+export default function ExperienceTransition({
+  direction,
+  pendantGroupRef,
+  wearableGroupRef,
+  controlsRef,
+  onComplete,
+}: ExperienceTransitionProps) {
+  const { camera } = useThree();
+  const progressRef = useRef(0);
+  const activeDirRef = useRef<TransitionDirection>("idle");
+  const startCamPosRef = useRef(new THREE.Vector3());
+  const startTargetRef = useRef(new THREE.Vector3());
+
+  useEffect(() => {
+    if (direction === "idle") {
+      activeDirRef.current = "idle";
+      return;
+    }
+
+    activeDirRef.current = direction;
+    progressRef.current = direction === "to-device" ? 0 : 1;
+    startCamPosRef.current.copy(camera.position);
+
+    if (controlsRef.current) {
+      startTargetRef.current.copy(controlsRef.current.target);
+      controlsRef.current.enabled = false;
+      controlsRef.current.enableDamping = false;
+    } else {
+      startTargetRef.current.copy(direction === "to-device" ? wearableTarget : deviceTarget);
+    }
+
+    camera.up.set(0, 1, 0);
+  }, [camera, controlsRef, direction]);
+
+  useFrame((_, delta) => {
+    const dir = activeDirRef.current;
+    if (dir === "idle") return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = prefersReducedMotion
+      ? WEARABLE_CONFIG.transition.reducedMotionDurationSeconds
+      : WEARABLE_CONFIG.transition.durationSeconds;
+
+    const step = Math.min(delta, 0.05) / Math.max(0.01, duration);
+    if (dir === "to-device") {
+      progressRef.current = Math.min(1, progressRef.current + step);
+    } else {
+      progressRef.current = Math.max(0, progressRef.current - step);
+    }
+
+    const p = progressRef.current;
+    const eased = easeInOutCubic(p);
+
+    if (pendantGroupRef.current) {
+      pendantGroupRef.current.position.lerpVectors(wearablePos, devicePos, eased);
+      pendantGroupRef.current.rotation.set(
+        THREE.MathUtils.lerp(WEARABLE_CONFIG.pendant.rotation[0], 0, eased),
+        THREE.MathUtils.lerp(WEARABLE_CONFIG.pendant.rotation[1], 0, eased),
+        THREE.MathUtils.lerp(WEARABLE_CONFIG.pendant.rotation[2], 0, eased),
+      );
+      pendantGroupRef.current.scale.setScalar(
+        THREE.MathUtils.lerp(
+          WEARABLE_CONFIG.pendant.wearableScale,
+          WEARABLE_CONFIG.pendant.deviceScale,
+          eased,
+        ),
+      );
+    }
+
+    if (wearableGroupRef.current) {
+      applyGroupOpacity(wearableGroupRef.current, 1 - eased);
+    }
+
+    const camT = dir === "to-device" ? eased : 1 - eased;
+    const endCam = dir === "to-device" ? deviceCamPos : wearableCamPos;
+    const endTarget = dir === "to-device" ? deviceTarget : wearableTarget;
+
+    camera.position.lerpVectors(startCamPosRef.current, endCam, camT);
+    if (controlsRef.current) {
+      controlsRef.current.target.lerpVectors(startTargetRef.current, endTarget, camT);
+    }
+
+    const finished = (dir === "to-device" && p >= 1) || (dir === "to-wearable" && p <= 0);
+    if (finished) {
+      activeDirRef.current = "idle";
+      if (controlsRef.current) {
+        controlsRef.current.enabled = true;
+        controlsRef.current.enableDamping = true;
+        controlsRef.current.update();
+      }
+      onComplete(dir === "to-device" ? "device" : "wearable");
+    }
+  });
+
+  return null;
+}

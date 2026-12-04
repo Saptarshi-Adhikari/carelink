@@ -6,6 +6,7 @@ import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume
 import * as THREE from "three";
 import { parts, type PendantPart } from "../data";
 import WearableStage from "./wearable/WearableStage";
+import ExperienceTransition, { type TransitionDirection } from "./wearable/ExperienceTransition";
 import { WEARABLE_CONFIG } from "./wearable/wearableConfig";
 
 type ExperienceStage = "wearable" | "device" | "parts";
@@ -278,14 +279,16 @@ function StageControls({
   controlsRef,
   view,
   stage,
+  isTransitioning,
 }: {
   controlsRef: RefObject<OrbitControlsImpl | null>;
   view: Viewpoint;
   stage: ExperienceStage;
+  isTransitioning: boolean;
 }) {
   const { camera } = useThree();
   useEffect(() => {
-    if (!controlsRef.current) return;
+    if (!controlsRef.current || isTransitioning) return;
     if (stage === "wearable") {
       camera.up.set(0, 1, 0);
       camera.position.set(...WEARABLE_CONFIG.camera.wearable.position);
@@ -303,7 +306,7 @@ function StageControls({
     camera.position.set(...directions[view]);
     controlsRef.current.target.set(...WEARABLE_CONFIG.camera.device.target);
     controlsRef.current.update();
-  }, [camera, controlsRef, stage, view]);
+  }, [camera, controlsRef, isTransitioning, stage, view]);
 
   return null;
 }
@@ -336,6 +339,7 @@ function HotspotLayer({ onSelect, selectedId }: { onSelect: (id: string) => void
 
 export default function PendantViewer() {
   const [stage, setStage] = useState<ExperienceStage>("wearable");
+  const [transitionDirection, setTransitionDirection] = useState<TransitionDirection>("idle");
   const [view, setView] = useState<Viewpoint>("front");
   const [autoRotate, setAutoRotate] = useState(() => typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [wireframe, setWireframe] = useState(false);
@@ -345,6 +349,9 @@ export default function PendantViewer() {
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const pendantGroupRef = useRef<THREE.Group | null>(null);
+  const wearableGroupRef = useRef<THREE.Group | null>(null);
+  const isTransitioning = transitionDirection !== "idle";
   const selectedPart = parts.find((part) => part.id === selectedId) ?? null;
   const onModelStatus = useCallback((ready: boolean, failed: boolean) => { setModelReady(ready); setModelFailed(failed); }, []);
 
@@ -361,19 +368,29 @@ export default function PendantViewer() {
   }, []);
 
   const enterDeviceStage = useCallback(() => {
-    setStage("device");
-    setView("front");
+    if (isTransitioning || stage === "device") return;
     setSelectedId(null);
     setAutoRotate(false);
-  }, []);
+    setTransitionDirection("to-device");
+  }, [isTransitioning, stage]);
 
   const enterWearableStage = useCallback(() => {
-    setStage("wearable");
+    if (isTransitioning || stage === "wearable") return;
     setSelectedId(null);
     setWireframe(false);
+    setAutoRotate(false);
+    if (stage === "parts") setStage("device");
+    setTransitionDirection("to-wearable");
+  }, [isTransitioning, stage]);
+
+  const handleTransitionComplete = useCallback((target: "wearable" | "device") => {
+    setTransitionDirection("idle");
+    setStage(target);
+    if (target === "device") setView("front");
   }, []);
 
   const handleSelect = useCallback((id: string) => {
+    if (isTransitioning) return;
     if (stage === "wearable") {
       enterDeviceStage();
       return;
@@ -382,14 +399,16 @@ export default function PendantViewer() {
     setAutoRotate(false);
     const part = parts.find((item) => item.id === id);
     if (part?.group === "inside") setStage("parts");
-  }, [enterDeviceStage, stage]);
+  }, [enterDeviceStage, isTransitioning, stage]);
 
   const goToView = (next: Viewpoint) => {
+    if (isTransitioning) return;
     setView(next);
     setAutoRotate(false);
   };
 
   const toggleMode = (next: "device" | "parts") => {
+    if (isTransitioning) return;
     setStage(next);
     setSelectedId(null);
     if (next === "device") setView("front");
@@ -423,14 +442,17 @@ export default function PendantViewer() {
             <Canvas shadows dpr={[1, 1.8]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
               <KeyLight />
               <Suspense fallback={null}>
-                {stage === "wearable" && (
-                  <WearableStage onExplorePendant={enterDeviceStage} />
+                {(stage === "wearable" || isTransitioning) && (
+                  <group ref={wearableGroupRef}>
+                    <WearableStage interactive={!isTransitioning} onExplorePendant={enterDeviceStage} />
+                  </group>
                 )}
                 {stage !== "parts" ? (
                   <group
-                    position={stage === "wearable" ? WEARABLE_CONFIG.pendant.position : [0, 0, 0]}
-                    rotation={stage === "wearable" ? WEARABLE_CONFIG.pendant.rotation : [0, 0, 0]}
-                    scale={stage === "wearable" ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale}
+                    ref={pendantGroupRef}
+                    position={stage === "wearable" && !isTransitioning ? WEARABLE_CONFIG.pendant.position : [0, 0, 0]}
+                    rotation={stage === "wearable" && !isTransitioning ? WEARABLE_CONFIG.pendant.rotation : [0, 0, 0]}
+                    scale={stage === "wearable" && !isTransitioning ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale}
                   >
                     <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
                   </group>
@@ -438,20 +460,28 @@ export default function PendantViewer() {
                   <ExplodedParts spread={spread} selected={selectedId} library={library} onSelect={handleSelect} />
                 )}
               </Suspense>
-              {stage === "device" && <HotspotLayer onSelect={handleSelect} selectedId={selectedId} />}
+              {stage === "device" && !isTransitioning && <HotspotLayer onSelect={handleSelect} selectedId={selectedId} />}
               <OrbitControls
                 ref={controlsRef}
+                enabled={!isTransitioning}
                 enableDamping
                 dampingFactor={0.065}
                 minDistance={stage === "wearable" ? 2.1 : 1.7}
                 maxDistance={7}
-                autoRotate={autoRotate && !selectedId && stage !== "wearable"}
+                autoRotate={autoRotate && !selectedId && stage !== "wearable" && !isTransitioning}
                 autoRotateSpeed={1.15}
                 onStart={() => setAutoRotate(false)}
               />
-              <StageControls controlsRef={controlsRef} view={view} stage={stage} />
+              <StageControls controlsRef={controlsRef} view={view} stage={stage} isTransitioning={isTransitioning} />
+              <ExperienceTransition
+                direction={transitionDirection}
+                pendantGroupRef={pendantGroupRef}
+                wearableGroupRef={wearableGroupRef}
+                controlsRef={controlsRef}
+                onComplete={handleTransitionComplete}
+              />
             </Canvas>
-            {stage === "wearable" && (
+            {stage === "wearable" && !isTransitioning && (
               <div className="wearable-intro">
                 <span className="overline">01 — THE WEARABLE</span>
                 <h3>Designed to stay close.</h3>
@@ -467,22 +497,22 @@ export default function PendantViewer() {
           <div className="viewer-controls" aria-label="3D model controls">
             {stage === "wearable" ? (
               <div className="viewer-actions">
-                <button type="button" className="control-pill is-active" onClick={enterDeviceStage}>
+                <button type="button" className="control-pill is-active" onClick={enterDeviceStage} disabled={isTransitioning}>
                   Explore device ↗
                 </button>
               </div>
             ) : (
               <>
                 <div className="view-buttons" role="group" aria-label="Choose model viewpoint">
-                  {controls.map((item) => <button key={item.key} className={view === item.key ? "is-active" : ""} onClick={() => goToView(item.key)} aria-pressed={view === item.key}>{item.label}</button>)}
+                  {controls.map((item) => <button key={item.key} className={view === item.key ? "is-active" : ""} onClick={() => goToView(item.key)} aria-pressed={view === item.key} disabled={isTransitioning}>{item.label}</button>)}
                 </div>
                 <div className="viewer-actions">
-                  <button type="button" className="control-pill" onClick={enterWearableStage}>
+                  <button type="button" className="control-pill" onClick={enterWearableStage} disabled={isTransitioning}>
                     <ArrowLeft size={15} /> Back to wearable
                   </button>
-                  <button className={autoRotate ? "control-pill is-active" : "control-pill"} onClick={() => { setAutoRotate((value) => !value); setSelectedId(null); }} aria-pressed={autoRotate}><Rotate3D size={15} /> Auto</button>
-                  {stage === "device" && <button className={wireframe ? "control-pill is-active" : "control-pill"} onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe}><Cuboid size={15} /> Wireframe</button>}
-                  {stage === "parts" && <label className="explode-control"><ArrowDown size={14} /><span>Explode</span><input type="range" min="0" max="1" step="0.01" value={spread} onChange={(event) => setSpread(Number(event.target.value))} aria-label="Explode distance" /></label>}
+                  <button className={autoRotate ? "control-pill is-active" : "control-pill"} onClick={() => { setAutoRotate((value) => !value); setSelectedId(null); }} aria-pressed={autoRotate} disabled={isTransitioning}><Rotate3D size={15} /> Auto</button>
+                  {stage === "device" && <button className={wireframe ? "control-pill is-active" : "control-pill"} onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} disabled={isTransitioning}><Cuboid size={15} /> Wireframe</button>}
+                  {stage === "parts" && <label className="explode-control"><ArrowDown size={14} /><span>Explode</span><input type="range" min="0" max="1" step="0.01" value={spread} onChange={(event) => setSpread(Number(event.target.value))} aria-label="Explode distance" disabled={isTransitioning} /></label>}
                 </div>
               </>
             )}
@@ -491,8 +521,8 @@ export default function PendantViewer() {
 
         <aside className="explorer-aside" aria-label="Pendant component guide">
           <div className="mode-switch" role="group" aria-label="Model view">
-            <button onClick={() => toggleMode("device")} aria-pressed={stage === "device"}><Activity size={15} /> Assembled</button>
-            <button onClick={() => toggleMode("parts")} aria-pressed={stage === "parts"}><Box size={15} /> Parts</button>
+            <button onClick={() => toggleMode("device")} aria-pressed={stage === "device"} disabled={isTransitioning}><Activity size={15} /> Assembled</button>
+            <button onClick={() => toggleMode("parts")} aria-pressed={stage === "parts"} disabled={isTransitioning}><Box size={15} /> Parts</button>
           </div>
           <div className="part-title">
             <span className="overline">COMPONENT GUIDE</span>

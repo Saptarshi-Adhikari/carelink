@@ -33,6 +33,10 @@ export interface WearableConfig {
       target: Vector3Tuple;
     };
   };
+  transition: {
+    durationSeconds: number;
+    reducedMotionDurationSeconds: number;
+  };
 }
 
 /**
@@ -84,5 +88,9 @@ export const WEARABLE_CONFIG: WearableConfig = {
       position: [0, 0, 3.8],
       target: [0, 0, 0],
     },
+  },
+  transition: {
+    durationSeconds: 1.4,
+    reducedMotionDurationSeconds: 0.08,
   },
 };

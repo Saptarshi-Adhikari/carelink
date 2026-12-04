@@ -7,23 +7,27 @@ import { WEARABLE_CONFIG } from "./wearableConfig";
 export interface WearableStageProps {
   visible?: boolean;
   opacity?: number;
+  interactive?: boolean;
   onExplorePendant: () => void;
 }
 
 export default function WearableStage({
   visible = true,
   opacity = 1,
+  interactive = true,
   onExplorePendant,
 }: WearableStageProps) {
   const [hovered, setHovered] = useState(false);
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    if (!interactive) return;
     event.stopPropagation();
     document.body.style.cursor = "";
     onExplorePendant();
   };
 
   const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
+    if (!interactive) return;
     event.stopPropagation();
     setHovered(true);
     document.body.style.cursor = "pointer";
