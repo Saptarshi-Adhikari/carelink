@@ -489,7 +489,7 @@ export default function PendantViewer() {
           </div>
           <div className="viewer-stage" aria-label="Interactive three-dimensional CareLink pendant model">
             <div className="stage-halo" />
-            <Canvas shadows dpr={typeof window !== "undefined" && window.innerWidth < 768 ? [1, 1.35] : [1, 1.65]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
+            <Canvas shadows dpr={[1, 1.5]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
               <KeyLight />
               <Suspense fallback={null}>
                 {(stage === "wearable" || isTransitioning) && (
