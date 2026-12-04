@@ -1,0 +1,88 @@
+export type Vector3Tuple = [number, number, number];
+
+export interface WearableConfig {
+  mannequin: {
+    position: Vector3Tuple;
+    rotation: Vector3Tuple;
+    scale: number;
+    materialColor: string;
+    roughness: number;
+    metalness: number;
+  };
+  pendant: {
+    position: Vector3Tuple;
+    rotation: Vector3Tuple;
+    wearableScale: number;
+    deviceScale: number;
+    hitTargetRadius: number;
+  };
+  strap: {
+    radius: number;
+    color: string;
+    roughness: number;
+    metalness: number;
+    points: Vector3Tuple[];
+  };
+  camera: {
+    wearable: {
+      position: Vector3Tuple;
+      target: Vector3Tuple;
+    };
+    device: {
+      position: Vector3Tuple;
+      target: Vector3Tuple;
+    };
+  };
+}
+
+/**
+ * Central configuration for the wearable mannequin, necklace strap,
+ * CareLink pendant placement, and stage camera presets.
+ *
+ * ScanMesh is ~1.7 units tall; wearableScale (0.21) yields ~0.36 units,
+ * matching a ~60 mm pendant against a ~1.6-unit (~420 mm) shoulder span.
+ */
+export const WEARABLE_CONFIG: WearableConfig = {
+  mannequin: {
+    position: [0, 0, 0],
+    rotation: [0, 0, 0],
+    scale: 1,
+    materialColor: "#ebe5dc",
+    roughness: 0.72,
+    metalness: 0.03,
+  },
+  pendant: {
+    position: [0, -0.35, 0.305],
+    rotation: [0.1, 0, 0],
+    wearableScale: 0.18,
+    deviceScale: 1,
+    hitTargetRadius: 0.32,
+  },
+  strap: {
+    radius: 0.011,
+    color: "#3f5352",
+    roughness: 0.65,
+    metalness: 0.08,
+    points: [
+      [-0.018, -0.19, 0.285],
+      [-0.10, -0.05, 0.23],
+      [-0.155, 0.11, 0.11],
+      [-0.145, 0.21, -0.06],
+      [0, 0.23, -0.16],
+      [0.145, 0.21, -0.06],
+      [0.155, 0.11, 0.11],
+      [0.10, -0.05, 0.23],
+      [0.018, -0.19, 0.285],
+    ],
+  },
+  camera: {
+    wearable: {
+      position: [0.18, 0.05, 3.25],
+      target: [0, -0.02, 0.05],
+    },
+    device: {
+      position: [0, 0, 3.8],
+      target: [0, 0, 0],
+    },
+  },
+};

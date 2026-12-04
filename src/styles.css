@@ -657,3 +657,91 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
 .roadmap-coverage > small,
 .footer-nav,
 .footer-bottom { color: #536b60; }
+
+/* Wearable Stage Intro */
+.wearable-intro {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 4;
+  max-width: 270px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(251, 250, 245, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(25, 58, 59, 0.1);
+  box-shadow: 0 12px 30px rgba(17, 46, 47, 0.08);
+  pointer-events: auto;
+}
+
+.wearable-intro .overline {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.wearable-intro h3 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: #143637;
+  margin: 0 0 6px;
+}
+
+.wearable-intro p {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: #466161;
+  margin: 0 0 12px;
+}
+
+.wearable-explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(25, 58, 59, 0.16);
+  background: #143637;
+  color: #fbfaf5;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.wearable-explore-btn:hover {
+  background: #1e4b4d;
+  transform: translateY(-1px);
+}
+
+.wearable-explore-btn:focus-visible {
+  outline: 2px solid #3c8872;
+  outline-offset: 2px;
+}
+
+@media (max-width: 820px) {
+  .wearable-intro {
+    top: 14px;
+    left: 14px;
+    max-width: 230px;
+    padding: 12px 14px;
+  }
+  .wearable-intro h3 {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .wearable-intro {
+    top: auto;
+    bottom: 54px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    padding: 11px 14px;
+  }
+  .wearable-intro p {
+    display: none;
+  }
+}

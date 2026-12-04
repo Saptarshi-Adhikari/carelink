@@ -2,11 +2,13 @@ import { Canvas, ThreeEvent, useLoader, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { Activity, ArrowDown, Box, Cuboid, Rotate3D, ScanLine, Volume2 } from "lucide-react";
+import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume2 } from "lucide-react";
 import * as THREE from "three";
 import { parts, type PendantPart } from "../data";
+import WearableStage from "./wearable/WearableStage";
+import { WEARABLE_CONFIG } from "./wearable/wearableConfig";
 
-type ViewMode = "assembled" | "parts";
+type ExperienceStage = "wearable" | "device" | "parts";
 type Viewpoint = "front" | "side" | "back" | "top";
 type LibraryPart = { c: number[]; p: number[]; i: number[] };
 type LibraryModel = { size: number[]; parts: LibraryPart[] };
@@ -18,41 +20,64 @@ const partLibrary = "/models/carelink-parts.json";
 const vertices = 206179;
 const indices = 1030314;
 
+let cachedPendantGeometry: THREE.BufferGeometry | null = null;
+let pendingPendantGeometry: Promise<THREE.BufferGeometry> | null = null;
+
+function loadPendantGeometry(): Promise<THREE.BufferGeometry> {
+  if (cachedPendantGeometry) return Promise.resolve(cachedPendantGeometry);
+  if (pendingPendantGeometry) return pendingPendantGeometry;
+
+  pendingPendantGeometry = fetch(shellBinary)
+    .then((response) => {
+      if (!response.ok) throw new Error("Pendant scan unavailable");
+      return response.arrayBuffer();
+    })
+    .then((buffer) => {
+      const sourcePositions = new Int16Array(buffer, 4121256, vertices * 3);
+      const sourceUvs = new Uint16Array(buffer, 5358330, vertices * 2);
+      const sourceNormals = new Int8Array(buffer, 6183046, vertices * 3);
+      const positions = new Float32Array(vertices * 3);
+      const uvs = new Float32Array(vertices * 2);
+      const normals = new Float32Array(vertices * 3);
+
+      for (let index = 0; index < sourcePositions.length; index += 1) {
+        positions[index] = (sourcePositions[index] / 32767) * 0.96;
+        normals[index] = sourceNormals[index] / 127;
+      }
+      for (let index = 0; index < sourceUvs.length; index += 1) {
+        uvs[index] = sourceUvs[index] / 65535;
+      }
+
+      const modelGeometry = new THREE.BufferGeometry();
+      modelGeometry.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, 0, indices), 1));
+      modelGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      modelGeometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+      modelGeometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+      modelGeometry.computeBoundingSphere();
+      cachedPendantGeometry = modelGeometry;
+      return modelGeometry;
+    })
+    .catch((error) => {
+      pendingPendantGeometry = null;
+      throw error;
+    });
+
+  return pendingPendantGeometry;
+}
+
 function usePendantGeometry() {
-  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
+  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(() => cachedPendantGeometry);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (cachedPendantGeometry) {
+      setGeometry(cachedPendantGeometry);
+      return;
+    }
     let alive = true;
-    void fetch(shellBinary)
-      .then((response) => {
-        if (!response.ok) throw new Error("Pendant scan unavailable");
-        return response.arrayBuffer();
-      })
-      .then((buffer) => {
-        const sourcePositions = new Int16Array(buffer, 4121256, vertices * 3);
-        const sourceUvs = new Uint16Array(buffer, 5358330, vertices * 2);
-        const sourceNormals = new Int8Array(buffer, 6183046, vertices * 3);
-        const positions = new Float32Array(vertices * 3);
-        const uvs = new Float32Array(vertices * 2);
-        const normals = new Float32Array(vertices * 3);
-
-        for (let index = 0; index < sourcePositions.length; index += 1) {
-          positions[index] = (sourcePositions[index] / 32767) * 0.96;
-          normals[index] = sourceNormals[index] / 127;
-        }
-        for (let index = 0; index < sourceUvs.length; index += 1) {
-          uvs[index] = sourceUvs[index] / 65535;
-        }
-
-        const modelGeometry = new THREE.BufferGeometry();
-        modelGeometry.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, 0, indices), 1));
-        modelGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-        modelGeometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
-        modelGeometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-        modelGeometry.computeBoundingSphere();
+    void loadPendantGeometry()
+      .then((modelGeometry) => {
         if (alive) setGeometry(modelGeometry);
-        else modelGeometry.dispose();
       })
       .catch(() => {
         if (alive) setFailed(true);
@@ -62,8 +87,6 @@ function usePendantGeometry() {
       alive = false;
     };
   }, []);
-
-  useEffect(() => () => geometry?.dispose(), [geometry]);
 
   return { geometry, failed };
 }
@@ -254,24 +277,33 @@ function KeyLight() {
 function StageControls({
   controlsRef,
   view,
+  stage,
 }: {
   controlsRef: RefObject<OrbitControlsImpl | null>;
   view: Viewpoint;
+  stage: ExperienceStage;
 }) {
   const { camera } = useThree();
   useEffect(() => {
+    if (!controlsRef.current) return;
+    if (stage === "wearable") {
+      camera.up.set(0, 1, 0);
+      camera.position.set(...WEARABLE_CONFIG.camera.wearable.position);
+      controlsRef.current.target.set(...WEARABLE_CONFIG.camera.wearable.target);
+      controlsRef.current.update();
+      return;
+    }
     const directions: Record<Viewpoint, [number, number, number]> = {
       front: [0, 0, 3.8],
       side: [3.7, 0.2, 0.55],
       back: [0, 0, -3.8],
       top: [0.1, 3.8, 0.25],
     };
-    if (!controlsRef.current) return;
     camera.up.set(0, view === "top" ? 0 : 1, view === "top" ? 1 : 0);
     camera.position.set(...directions[view]);
-    controlsRef.current.target.set(0, 0, 0);
+    controlsRef.current.target.set(...WEARABLE_CONFIG.camera.device.target);
     controlsRef.current.update();
-  }, [camera, controlsRef, view]);
+  }, [camera, controlsRef, stage, view]);
 
   return null;
 }
@@ -303,7 +335,7 @@ function HotspotLayer({ onSelect, selectedId }: { onSelect: (id: string) => void
 }
 
 export default function PendantViewer() {
-  const [mode, setMode] = useState<ViewMode>("assembled");
+  const [stage, setStage] = useState<ExperienceStage>("wearable");
   const [view, setView] = useState<Viewpoint>("front");
   const [autoRotate, setAutoRotate] = useState(() => typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [wireframe, setWireframe] = useState(false);
@@ -328,22 +360,39 @@ export default function PendantViewer() {
     return () => { alive = false; };
   }, []);
 
+  const enterDeviceStage = useCallback(() => {
+    setStage("device");
+    setView("front");
+    setSelectedId(null);
+    setAutoRotate(false);
+  }, []);
+
+  const enterWearableStage = useCallback(() => {
+    setStage("wearable");
+    setSelectedId(null);
+    setWireframe(false);
+  }, []);
+
   const handleSelect = useCallback((id: string) => {
+    if (stage === "wearable") {
+      enterDeviceStage();
+      return;
+    }
     setSelectedId(id);
     setAutoRotate(false);
     const part = parts.find((item) => item.id === id);
-    if (part?.group === "inside") setMode("parts");
-  }, []);
+    if (part?.group === "inside") setStage("parts");
+  }, [enterDeviceStage, stage]);
 
   const goToView = (next: Viewpoint) => {
     setView(next);
     setAutoRotate(false);
   };
 
-  const toggleMode = (next: ViewMode) => {
-    setMode(next);
+  const toggleMode = (next: "device" | "parts") => {
+    setStage(next);
     setSelectedId(null);
-    if (next === "assembled") setView("front");
+    if (next === "device") setView("front");
   };
 
   const controls = [
@@ -371,38 +420,79 @@ export default function PendantViewer() {
           </div>
           <div className="viewer-stage" aria-label="Interactive three-dimensional CareLink pendant model">
             <div className="stage-halo" />
-            <Canvas shadows dpr={[1, 1.8]} camera={{ position: [0, 0, 3.8], fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
+            <Canvas shadows dpr={[1, 1.8]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
               <KeyLight />
               <Suspense fallback={null}>
-                {mode === "assembled" ? (
-                  <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
+                {stage === "wearable" && (
+                  <WearableStage onExplorePendant={enterDeviceStage} />
+                )}
+                {stage !== "parts" ? (
+                  <group
+                    position={stage === "wearable" ? WEARABLE_CONFIG.pendant.position : [0, 0, 0]}
+                    rotation={stage === "wearable" ? WEARABLE_CONFIG.pendant.rotation : [0, 0, 0]}
+                    scale={stage === "wearable" ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale}
+                  >
+                    <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
+                  </group>
                 ) : (
                   <ExplodedParts spread={spread} selected={selectedId} library={library} onSelect={handleSelect} />
                 )}
               </Suspense>
-              {mode === "assembled" && <HotspotLayer onSelect={handleSelect} selectedId={selectedId} />}
-              <OrbitControls ref={controlsRef} enableDamping dampingFactor={0.065} minDistance={1.7} maxDistance={7} autoRotate={autoRotate && !selectedId} autoRotateSpeed={1.15} onStart={() => setAutoRotate(false)} />
-              <StageControls controlsRef={controlsRef} view={view} />
+              {stage === "device" && <HotspotLayer onSelect={handleSelect} selectedId={selectedId} />}
+              <OrbitControls
+                ref={controlsRef}
+                enableDamping
+                dampingFactor={0.065}
+                minDistance={stage === "wearable" ? 2.1 : 1.7}
+                maxDistance={7}
+                autoRotate={autoRotate && !selectedId && stage !== "wearable"}
+                autoRotateSpeed={1.15}
+                onStart={() => setAutoRotate(false)}
+              />
+              <StageControls controlsRef={controlsRef} view={view} stage={stage} />
             </Canvas>
+            {stage === "wearable" && (
+              <div className="wearable-intro">
+                <span className="overline">01 — THE WEARABLE</span>
+                <h3>Designed to stay close.</h3>
+                <p>A wearable companion designed around safety, accessibility and everyday reassurance.</p>
+                <button type="button" className="wearable-explore-btn" onClick={enterDeviceStage}>
+                  Explore the CareLink pendant ↗
+                </button>
+              </div>
+            )}
             <div className="viewer-note"><Box size={14} /><span>{modelReady ? "Prototype scan loaded" : modelFailed ? "Illustrative 3D view" : "Preparing the supplied scan"}</span></div>
             <div className="model-dimensions"><strong>60 × 40 × 18</strong><span>mm · indicative</span></div>
           </div>
           <div className="viewer-controls" aria-label="3D model controls">
-            <div className="view-buttons" role="group" aria-label="Choose model viewpoint">
-              {controls.map((item) => <button key={item.key} className={view === item.key ? "is-active" : ""} onClick={() => goToView(item.key)} aria-pressed={view === item.key}>{item.label}</button>)}
-            </div>
-            <div className="viewer-actions">
-              <button className={autoRotate ? "control-pill is-active" : "control-pill"} onClick={() => { setAutoRotate((value) => !value); setSelectedId(null); }} aria-pressed={autoRotate}><Rotate3D size={15} /> Auto</button>
-              {mode === "assembled" && <button className={wireframe ? "control-pill is-active" : "control-pill"} onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe}><Cuboid size={15} /> Wireframe</button>}
-              {mode === "parts" && <label className="explode-control"><ArrowDown size={14} /><span>Explode</span><input type="range" min="0" max="1" step="0.01" value={spread} onChange={(event) => setSpread(Number(event.target.value))} aria-label="Explode distance" /></label>}
-            </div>
+            {stage === "wearable" ? (
+              <div className="viewer-actions">
+                <button type="button" className="control-pill is-active" onClick={enterDeviceStage}>
+                  Explore device ↗
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="view-buttons" role="group" aria-label="Choose model viewpoint">
+                  {controls.map((item) => <button key={item.key} className={view === item.key ? "is-active" : ""} onClick={() => goToView(item.key)} aria-pressed={view === item.key}>{item.label}</button>)}
+                </div>
+                <div className="viewer-actions">
+                  <button type="button" className="control-pill" onClick={enterWearableStage}>
+                    <ArrowLeft size={15} /> Back to wearable
+                  </button>
+                  <button className={autoRotate ? "control-pill is-active" : "control-pill"} onClick={() => { setAutoRotate((value) => !value); setSelectedId(null); }} aria-pressed={autoRotate}><Rotate3D size={15} /> Auto</button>
+                  {stage === "device" && <button className={wireframe ? "control-pill is-active" : "control-pill"} onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe}><Cuboid size={15} /> Wireframe</button>}
+                  {stage === "parts" && <label className="explode-control"><ArrowDown size={14} /><span>Explode</span><input type="range" min="0" max="1" step="0.01" value={spread} onChange={(event) => setSpread(Number(event.target.value))} aria-label="Explode distance" /></label>}
+                </div>
+              </>
+            )}
           </div>
         </div>
 
         <aside className="explorer-aside" aria-label="Pendant component guide">
           <div className="mode-switch" role="group" aria-label="Model view">
-            <button onClick={() => toggleMode("assembled")} aria-pressed={mode === "assembled"}><Activity size={15} /> Assembled</button>
-            <button onClick={() => toggleMode("parts")} aria-pressed={mode === "parts"}><Box size={15} /> Parts</button>
+            <button onClick={() => toggleMode("device")} aria-pressed={stage === "device"}><Activity size={15} /> Assembled</button>
+            <button onClick={() => toggleMode("parts")} aria-pressed={stage === "parts"}><Box size={15} /> Parts</button>
           </div>
           <div className="part-title">
             <span className="overline">COMPONENT GUIDE</span>
