@@ -808,3 +808,21 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
     margin-top: 6px;
   }
 }
+
+/* Phase 4 — Studio halo & mobile polish */
+.stage-halo {
+  background: radial-gradient(circle at 50% 45%, rgba(242, 238, 228, 0.85) 0%, rgba(199, 223, 213, 0.35) 52%, transparent 76%);
+}
+
+@media (max-width: 560px) {
+  .wearable-intro p {
+    display: block;
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+  }
+
+  .stage-pill {
+    padding: 6px 10px;
+    min-height: 32px;
+  }
+}

@@ -266,11 +266,12 @@ function ExplodedParts({
 function KeyLight() {
   return (
     <>
-      <ambientLight intensity={1.05} />
-      <hemisphereLight args={["#ffffff", "#8ba89c", 1.05]} />
-      <directionalLight position={[3.5, 4, 4]} intensity={2.5} castShadow shadow-mapSize={[1024, 1024]} />
-      <directionalLight position={[-4, -1, -3]} intensity={1.4} color="#a9ded1" />
-      <pointLight position={[0, 2, 2]} intensity={0.55} color="#fff0d3" />
+      <ambientLight intensity={0.95} />
+      <hemisphereLight args={["#fbfaf5", "#8ba89c", 0.95]} />
+      <directionalLight position={[2.8, 3.8, 4.2]} intensity={2.15} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+      <directionalLight position={[-3.5, 1.4, -2.5]} intensity={1.15} color="#c7dfd5" />
+      <directionalLight position={[0.5, 2.4, -3.5]} intensity={0.75} color="#f2eee4" />
+      <pointLight position={[0, 1.8, 2.2]} intensity={0.4} color="#fff3dc" />
     </>
   );
 }
@@ -488,7 +489,7 @@ export default function PendantViewer() {
           </div>
           <div className="viewer-stage" aria-label="Interactive three-dimensional CareLink pendant model">
             <div className="stage-halo" />
-            <Canvas shadows dpr={[1, 1.8]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
+            <Canvas shadows dpr={typeof window !== "undefined" && window.innerWidth < 768 ? [1, 1.35] : [1, 1.65]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
               <KeyLight />
               <Suspense fallback={null}>
                 {(stage === "wearable" || isTransitioning) && (
@@ -534,6 +535,13 @@ export default function PendantViewer() {
                 <button type="button" className="wearable-explore-btn" onClick={enterDeviceStage}>
                   Explore the CareLink pendant ↗
                 </button>
+              </div>
+            )}
+            {stage === "device" && !isTransitioning && !selectedId && (
+              <div className="wearable-intro inside-intro">
+                <span className="overline">02 — THE DEVICE</span>
+                <h3>Meet CareLink.</h3>
+                <p>A compact wearable designed to keep essential support within reach.</p>
               </div>
             )}
             {stage === "parts" && !isTransitioning && (

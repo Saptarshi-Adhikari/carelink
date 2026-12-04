@@ -26,16 +26,29 @@ const deviceCamPos = new THREE.Vector3(...WEARABLE_CONFIG.camera.device.position
 const wearableTarget = new THREE.Vector3(...WEARABLE_CONFIG.camera.wearable.target);
 const deviceTarget = new THREE.Vector3(...WEARABLE_CONFIG.camera.device.target);
 
-function applyGroupOpacity(group: THREE.Group, opacity: number) {
-  const isTransparent = opacity < 0.999;
-  group.visible = opacity > 0.01;
+function collectMaterials(group: THREE.Group): THREE.MeshStandardMaterial[] {
+  const materials: THREE.MeshStandardMaterial[] = [];
   group.traverse((child) => {
     if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
-      child.material.transparent = isTransparent;
-      child.material.opacity = opacity;
-      child.material.depthWrite = !isTransparent;
+      materials.push(child.material);
     }
   });
+  return materials;
+}
+
+function applyCachedOpacity(
+  group: THREE.Group,
+  materials: THREE.MeshStandardMaterial[],
+  opacity: number,
+) {
+  const isTransparent = opacity < 0.999;
+  group.visible = opacity > 0.01;
+  for (let i = 0; i < materials.length; i += 1) {
+    const mat = materials[i];
+    mat.transparent = isTransparent;
+    mat.opacity = opacity;
+    mat.depthWrite = !isTransparent;
+  }
 }
 
 export default function ExperienceTransition({
@@ -51,6 +64,13 @@ export default function ExperienceTransition({
   const activeDirRef = useRef<TransitionDirection>("idle");
   const startCamPosRef = useRef(new THREE.Vector3());
   const startTargetRef = useRef(new THREE.Vector3());
+  const cachedMaterialsRef = useRef<THREE.MeshStandardMaterial[]>([]);
+
+  useEffect(() => {
+    if (wearableGroupRef.current) {
+      cachedMaterialsRef.current = collectMaterials(wearableGroupRef.current);
+    }
+  }, [wearableGroupRef, direction, stage]);
 
   useEffect(() => {
     if (direction === "idle") {
@@ -68,7 +88,14 @@ export default function ExperienceTransition({
         );
       }
       if (wearableGroupRef.current) {
-        applyGroupOpacity(wearableGroupRef.current, stage === "wearable" ? 1 : 0);
+        if (cachedMaterialsRef.current.length === 0) {
+          cachedMaterialsRef.current = collectMaterials(wearableGroupRef.current);
+        }
+        applyCachedOpacity(
+          wearableGroupRef.current,
+          cachedMaterialsRef.current,
+          stage === "wearable" ? 1 : 0,
+        );
       }
       return;
     }
@@ -126,7 +153,7 @@ export default function ExperienceTransition({
     }
 
     if (wearableGroupRef.current) {
-      applyGroupOpacity(wearableGroupRef.current, 1 - eased);
+      applyCachedOpacity(wearableGroupRef.current, cachedMaterialsRef.current, 1 - eased);
     }
 
     const camT = dir === "to-device" ? eased : 1 - eased;
