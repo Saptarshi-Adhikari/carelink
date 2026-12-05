@@ -33,8 +33,11 @@ function buildInitialParticles(count: number, clearance: number): THREE.Vector3[
  * the exact procedural bust profile.
  */
 export function useNecklacePhysics(): NecklacePhysicsState {
-  const { particleCount, radius, damping, iterations, gravity, clearance } = WEARABLE_CONFIG.rope;
+  const { particleCount, radius, damping, iterations, gravity, clearance, guides } = WEARABLE_CONFIG.rope;
   const totalClearance = radius + clearance;
+  const leftNeckIdx = Math.round((particleCount - 1) * 0.34);
+  const rearNapeIdx = Math.round((particleCount - 1) * 0.5);
+  const rightNeckIdx = Math.round((particleCount - 1) * 0.66);
 
   const stateRef = useRef<{
     curr: THREE.Vector3[];
@@ -131,6 +134,12 @@ export function useNecklacePhysics(): NecklacePhysicsState {
         for (let i = 1; i < n - 1; i += 1) {
           projectPointOutsideBust(s.curr[i], totalClearance, s.curr[i]);
         }
+
+        // Neck-guide constraints keep the rear loop around mid-neck
+        // while allowing the front chest strands to drape dynamically.
+        s.curr[rearNapeIdx].lerp(s.tempDelta.set(...guides.rearNape), 0.65);
+        s.curr[leftNeckIdx].lerp(s.tempDelta.set(...guides.leftNeck), 0.35);
+        s.curr[rightNeckIdx].lerp(s.tempDelta.set(...guides.rightNeck), 0.35);
       }
     };
 

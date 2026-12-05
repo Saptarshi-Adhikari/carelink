@@ -46,6 +46,11 @@ export interface WearableConfig {
     clearance: number;
     leftAttachmentOffset: Vector3Tuple;
     rightAttachmentOffset: Vector3Tuple;
+    guides: {
+      leftNeck: Vector3Tuple;
+      rearNape: Vector3Tuple;
+      rightNeck: Vector3Tuple;
+    };
   };
   suspension: {
     pivotOffsetY: number;
@@ -85,15 +90,15 @@ export const WEARABLE_CONFIG: WearableConfig = {
     roughness: 0.65,
     metalness: 0.08,
     points: [
-      [-0.018, -0.19, 0.285],
-      [-0.10, -0.05, 0.23],
-      [-0.155, 0.11, 0.11],
-      [-0.145, 0.21, -0.06],
-      [0, 0.23, -0.16],
-      [0.145, 0.21, -0.06],
-      [0.155, 0.11, 0.11],
-      [0.10, -0.05, 0.23],
-      [0.018, -0.19, 0.285],
+      [-0.022, -0.205, 0.295],
+      [-0.095, -0.05, 0.255],
+      [-0.135, 0.11, 0.17],
+      [-0.165, 0.27, -0.03],
+      [0, 0.30, -0.175],
+      [0.165, 0.27, -0.03],
+      [0.135, 0.11, 0.17],
+      [0.095, -0.05, 0.255],
+      [0.022, -0.205, 0.295],
     ],
   },
   camera: {
@@ -119,6 +124,11 @@ export const WEARABLE_CONFIG: WearableConfig = {
     clearance: 0.016,
     leftAttachmentOffset: [-0.022, 0.145, 0.01],
     rightAttachmentOffset: [0.022, 0.145, 0.01],
+    guides: {
+      leftNeck: [-0.165, 0.27, -0.03],
+      rearNape: [0, 0.30, -0.175],
+      rightNeck: [0.165, 0.27, -0.03],
+    },
   },
   suspension: {
     pivotOffsetY: 0.145,
