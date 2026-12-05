@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 3 — Complete Multilingual Interface
-- **Current Subphase:** 3.1
-- **Last Completed Phase:** Phase 2 — Trilingual Speech Reliability
-- **Next Action:** Execute Phase 3 (when instructed with `continue`)
+- **Current Phase:** 4 — CareConsole Live Demonstration
+- **Current Subphase:** 4.1
+- **Last Completed Phase:** Phase 3 — Complete Multilingual Interface
+- **Next Action:** Execute Phase 4 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -32,6 +32,14 @@
 - [x] `TASK-2.6` Show honest missing-voice notice when native BN/HI/EN voice is unavailable. | Priority: P0 | Status: `DONE`
 - [x] `TASK-2.7` Integrate `useSpeech` into `CareSection` in `src/App.tsx`. | Priority: P0 | Status: `DONE`
 
+## Phase 3 — Complete Multilingual Interface
+
+- [x] `TASK-3.1` Create `src/context/LanguageContext.tsx` with EN/BN/HI glossary. | Priority: P0 | Status: `DONE`
+- [x] `TASK-3.2` Persist language preference in `localStorage` and initialize from `navigator.language`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-3.3` Set `document.documentElement.lang` on language change. | Priority: P0 | Status: `DONE`
+- [x] `TASK-3.4` Connect `App.tsx` (`CareSection`) and `PendantViewer.tsx` stage labels to `useLanguage()`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-3.5` Add locale-aware `formatTime()` helper (`en-IN` / `bn-IN` / `hi-IN`). | Priority: P1 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 3:** Complete Multilingual Interface (`NOT_STARTED`)
+- **Phase 4:** CareConsole Live Demonstration (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

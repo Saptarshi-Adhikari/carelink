@@ -26,6 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import CareConsole from "./components/CareConsole";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { useSpeech } from "./hooks/useSpeech";
 const PendantViewer = lazy(() => import("./components/PendantViewer"));
 const HeroPendantModel = lazy(() => import("./components/HeroPendant"));
@@ -170,7 +171,7 @@ function NeedSection() {
 
 function CareSection() {
   const [stepIndex, setStepIndex] = useState(0);
-  const [language, setLanguage] = useState<Language>("en");
+  const { language, setLanguage } = useLanguage();
   const step = careSteps[stepIndex];
   const langNames: Record<Language, string> = { en: "English", bn: "বাংলা", hi: "हिन्दी" };
   const { speaking, error, missingVoiceNotice, speak, stop } = useSpeech(language);
@@ -291,7 +292,8 @@ function Footer() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <LanguageProvider>
+      <MotionConfig reducedMotion="user">
       <div className="app-shell">
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
@@ -308,6 +310,7 @@ export default function App() {
         </main>
         <Footer />
       </div>
-    </MotionConfig>
+      </MotionConfig>
+    </LanguageProvider>
   );
 }

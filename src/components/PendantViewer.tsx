@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties,
 import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume2 } from "lucide-react";
 import * as THREE from "three";
 import { parts } from "../data";
+import { useLanguage } from "../context/LanguageContext";
 import WearableRig from "./wearable/WearableRig";
 import ExperienceTransition, { type TransitionDirection } from "./wearable/ExperienceTransition";
 import PartsTransition, { type PartsTransitionDirection } from "./wearable/PartsTransition";
@@ -258,6 +259,7 @@ function HotspotLayer({ onSelect, selectedId }: { onSelect: (id: string) => void
 }
 
 export default function PendantViewer() {
+  const { t } = useLanguage();
   const [stage, setStage] = useState<ExperienceStage>("wearable");
   const [transitionDirection, setTransitionDirection] = useState<TransitionDirection>("idle");
   const [partsTransitionDirection, setPartsTransitionDirection] = useState<PartsTransitionDirection>("idle");
@@ -450,9 +452,9 @@ export default function PendantViewer() {
           <div className="viewer-topline">
             <span className="model-label"><span className="live-pulse" /> CARELINK / DEVICE 01</span>
             <div className="stage-nav" role="navigation" aria-label="Product experience stages">
-              <button type="button" className={`stage-pill ${stage === "wearable" ? "is-active" : ""}`} onClick={() => navigateToStage("wearable")} disabled={isTransitioning} aria-current={stage === "wearable" ? "step" : undefined}>01 — WEARABLE</button>
-              <button type="button" className={`stage-pill ${stage === "device" ? "is-active" : ""}`} onClick={() => navigateToStage("device")} disabled={isTransitioning} aria-current={stage === "device" ? "step" : undefined}>02 — DEVICE</button>
-              <button type="button" className={`stage-pill ${stage === "parts" ? "is-active" : ""}`} onClick={() => navigateToStage("parts")} disabled={isTransitioning} aria-current={stage === "parts" ? "step" : undefined}>03 — INSIDE</button>
+              <button type="button" className={`stage-pill ${stage === "wearable" ? "is-active" : ""}`} onClick={() => navigateToStage("wearable")} disabled={isTransitioning} aria-current={stage === "wearable" ? "step" : undefined}>{t.stageWearable}</button>
+              <button type="button" className={`stage-pill ${stage === "device" ? "is-active" : ""}`} onClick={() => navigateToStage("device")} disabled={isTransitioning} aria-current={stage === "device" ? "step" : undefined}>{t.stageDevice}</button>
+              <button type="button" className={`stage-pill ${stage === "parts" ? "is-active" : ""}`} onClick={() => navigateToStage("parts")} disabled={isTransitioning} aria-current={stage === "parts" ? "step" : undefined}>{t.stageInside}</button>
             </div>
             <span className="scan-tag"><ScanLine size={13} /> SUPPLIED 3D SCAN</span>
           </div>
