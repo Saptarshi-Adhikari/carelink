@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 10 — Automated Testing and Reliability
-- **Current Subphase:** 10.1
-- **Last Completed Phase:** Phase 9 — Accessibility and Design System
-- **Next Action:** Execute Phase 10 (when instructed with `continue`)
+- **Current Phase:** 11 — Public Demo Deployment
+- **Current Subphase:** 11.1
+- **Last Completed Phase:** Phase 10 — Automated Testing and Reliability
+- **Next Action:** Execute Phase 11 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -76,6 +76,12 @@
 - [x] `TASK-9.1` Add `Escape`-to-clear selection in `PendantViewer.tsx`. | Priority: P0 | Status: `DONE`
 - [x] `TASK-9.2` Enforce `min-height: 40px` touch targets and `focus-visible` outlines on interactive controls. | Priority: P0 | Status: `DONE`
 
+## Phase 10 — Automated Testing and Reliability
+
+- [x] `TASK-10.1` Create `src/components/ErrorBoundary.tsx` with a designed WebGL-unavailable fallback. | Priority: P0 | Status: `DONE`
+- [x] `TASK-10.2` Wrap `PendantViewer` and `HeroPendantModel` in `ErrorBoundary` in `src/App.tsx`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-10.3` Add `.github/workflows/ci.yml` running `pnpm install --frozen-lockfile` and `pnpm build`. | Priority: P0 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 10:** Automated Testing and Reliability (`NOT_STARTED`)
+- **Phase 11:** Public Demo Deployment (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

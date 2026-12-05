@@ -63,3 +63,10 @@
 - **Subphases Completed:** 9.1–9.2 (`TASK-9.1` through `TASK-9.2`)
 - **Files Modified:** `src/components/PendantViewer.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); keyboard-only & screen-reader walkthrough (`NOT_TESTED` in terminal-only session).
+
+## Phase 10 — Automated Testing and Reliability
+- **Date:** 2026-12-05
+- **Subphases Completed:** 10.1–10.3 (`TASK-10.1` through `TASK-10.3`)
+- **Files Created:** `src/components/ErrorBoundary.tsx`, `.github/workflows/ci.yml`
+- **Files Modified:** `src/App.tsx`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); Vitest/Playwright suites (`NOT_TESTED` — not installed).

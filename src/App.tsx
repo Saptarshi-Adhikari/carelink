@@ -26,6 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import CareConsole from "./components/CareConsole";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { useSpeech } from "./hooks/useSpeech";
 const PendantViewer = lazy(() => import("./components/PendantViewer"));
@@ -67,7 +68,7 @@ function DeferredPendantViewer() {
     </section>
   );
 
-  return <div ref={mountRef} className="explorer-deferred">{nearViewer ? <Suspense fallback={placeholder}><PendantViewer /></Suspense> : placeholder}</div>;
+  return <div ref={mountRef} className="explorer-deferred">{nearViewer ? <ErrorBoundary><Suspense fallback={placeholder}><PendantViewer /></Suspense></ErrorBoundary> : placeholder}</div>;
 }
 
 function Wordmark() {
@@ -127,7 +128,7 @@ function Hero() {
           <div className="hero-art-header"><span><span className="hero-live-dot" /> CARELINK · CONCEPT 01</span><span>MADE FOR EVERYDAY CARE</span></div>
           <div className="art-sparkle sparkle-one">✳</div><div className="art-sparkle sparkle-two">✳</div>
           <div className="lanyard-loop"><span /></div>
-          <div className="hero-model-canvas" aria-hidden="true"><Suspense fallback={null}><HeroPendantModel onReady={markHeroModelReady} /></Suspense></div>
+          <div className="hero-model-canvas" aria-hidden="true"><ErrorBoundary fallback={null}><Suspense fallback={null}><HeroPendantModel onReady={markHeroModelReady} /></Suspense></ErrorBoundary></div>
           <div className="hero-pendant">
             <div className="pendant-screw screw-one" /><div className="pendant-screw screw-two" />
             <div className="pendant-display"><span>CARELINK</span><div className="display-pulse"><HeartPulse size={23} /></div><b>72 <small>bpm · sample</small></b><i>Tap to check in</i></div>
