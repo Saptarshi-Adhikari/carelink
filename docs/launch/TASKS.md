@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 7 — Three.js Asset Optimisation
-- **Current Subphase:** 7.1
-- **Last Completed Phase:** Phase 6 — Advanced Three.js Camera and Transitions
-- **Next Action:** Execute Phase 7 (when instructed with `continue`)
+- **Current Phase:** 8 — Mobile and Responsive Performance
+- **Current Subphase:** 8.1
+- **Last Completed Phase:** Phase 7 — Three.js Asset Optimisation
+- **Next Action:** Execute Phase 8 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -60,6 +60,12 @@
 - [x] `TASK-6.2` Replace instant `StageControls` camera snaps with damped `useFrame` interpolation. | Priority: P0 | Status: `DONE`
 - [x] `TASK-6.3` Wire `useReducedMotion()` into `ExperienceTransition`, `PartsTransition`, and `StageControls`. | Priority: P0 | Status: `DONE`
 
+## Phase 7 — Three.js Asset Optimisation
+
+- [x] `TASK-7.1` Audit all GLB & binary asset sizes (`public/models/`). | Priority: P0 | Status: `DONE`
+- [x] `TASK-7.2` Add idle-time preloading of Inside-stage GLB assets (`useGLTF.preload`) when entering `device` stage. | Priority: P0 | Status: `DONE`
+- [x] `TASK-7.3` Configure long-lived immutable `Cache-Control` headers for `/models/*` in `vercel.json`. | Priority: P1 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 7:** Three.js Asset Optimisation (`NOT_STARTED`)
+- **Phase 8:** Mobile and Responsive Performance (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

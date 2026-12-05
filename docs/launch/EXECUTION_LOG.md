@@ -44,3 +44,10 @@
 - **Files Created:** `src/hooks/useReducedMotion.ts`
 - **Files Modified:** `src/components/PendantViewer.tsx`, `src/components/wearable/ExperienceTransition.tsx`, `src/components/wearable/PartsTransition.tsx`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); browser camera damping check (`NOT_TESTED` in terminal-only session).
+
+## Phase 7 — Three.js Asset Optimisation
+- **Date:** 2026-12-05
+- **Subphases Completed:** 7.1–7.3 (`TASK-7.1` through `TASK-7.3`)
+- **Files Created:** `vercel.json`
+- **Files Modified:** `src/components/PendantViewer.tsx`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); network waterfall & cache header verification (`NOT_TESTED` in terminal-only session).

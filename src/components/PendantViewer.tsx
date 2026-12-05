@@ -1,5 +1,5 @@
 import { Canvas, ThreeEvent, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
+import { Html, OrbitControls, RoundedBox, useGLTF } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume2 } from "lucide-react";
@@ -327,6 +327,21 @@ export default function PendantViewer() {
   }, [stage, transitionDirection]);
   const selectedPart = parts.find((part) => part.id === selectedId) ?? null;
   const onModelStatus = useCallback((ready: boolean, failed: boolean) => { setModelReady(ready); setModelFailed(failed); }, []);
+
+  useEffect(() => {
+    if (stage !== "device") return undefined;
+    const preload = () => {
+      for (const asset of PART_ASSET_REGISTRY) {
+        useGLTF.preload(asset.url);
+      }
+    };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = globalThis.setTimeout(preload, 300);
+    return () => globalThis.clearTimeout(timer);
+  }, [stage]);
 
   const enterDeviceStage = useCallback(() => {
     if (isTransitioning || stage === "device") return;
