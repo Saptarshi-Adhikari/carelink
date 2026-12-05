@@ -49,3 +49,10 @@
 
 ## Phase 19 — Full Simulation Integration and Launch
 - [x] `TASK-19.1` Complete end-to-end simulation integration, final QA report (`docs/launch/FINAL_SIMULATION_QA.md`), and production build verification. | Priority: P0 | Status: `DONE`
+
+## Phase 20 — Product Integration, Simulation Depth & Healthcare Experience
+- [x] `TASK-20.1` Repository reconciliation (`docs/launch/PHASE_20_AUDIT.md`). | Status: `BUILD_VERIFIED`
+- [x] `TASK-20.2` Continuous virtual device simulation (`Start`/`Pause`, `1x`/`5x`/`10x` speed) in `patientStore.tsx`. | Status: `BUILD_VERIFIED`
+- [x] `TASK-20.3` Multi-patient synthetic profiles (`Radha Das`, `Arjun Sen`, `Lakshmi Devi`) & isolated switching. | Status: `BUILD_VERIFIED`
+- [x] `TASK-20.4`–`TASK-20.13` Scenario Studio controls, source-filtered timeline, and printable Doctor report (`window.print()`). | Status: `BUILD_VERIFIED`
+- [ ] `TASK-20.14`–`TASK-20.15` Automated Vitest/Playwright & live browser responsive verification. | Status: `NOT_TESTED`

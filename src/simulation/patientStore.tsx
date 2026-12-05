@@ -145,6 +145,160 @@ function createSeedDatasets(): PatientDataset[] {
       ],
       alerts: [],
     },
+    {
+      profile: {
+        id: "patient-002",
+        name: "Arjun Sen",
+        age: 76,
+        preferredLanguage: "en",
+        conditions: ["Coronary artery disease", "Mild arrhythmia"],
+        caregiverName: "Priya Sen",
+        doctorName: "Dr. Ananya Sen",
+        isSimulated: true,
+      },
+      vitals: [
+        {
+          id: "v-seed-201",
+          patientId: "patient-002",
+          metric: "heart_rate",
+          value: 78,
+          unit: "bpm",
+          source: "virtual_wearable",
+          isSimulated: true,
+          recordedAt: now,
+          scenarioId: "normal-day",
+        },
+        {
+          id: "v-seed-202",
+          patientId: "patient-002",
+          metric: "spo2",
+          value: 97,
+          unit: "%",
+          source: "virtual_wearable",
+          isSimulated: true,
+          recordedAt: now,
+          scenarioId: "normal-day",
+        },
+      ],
+      labs: [
+        {
+          id: "lab-seed-201",
+          patientId: "patient-002",
+          metric: "blood_pressure_systolic",
+          value: 132,
+          unit: "mmHg",
+          referenceRange: "< 130 mmHg",
+          source: "simulated_lab",
+          isSimulated: true,
+          recordedAt: now,
+        },
+      ],
+      events: [
+        {
+          id: "evt-seed-201",
+          patientId: "patient-002",
+          type: "normal_reading",
+          title: "Morning baseline check (Simulated)",
+          detail: "Resting vitals within sample baseline.",
+          urgent: false,
+          source: "virtual_wearable",
+          isSimulated: true,
+          recordedAt: now,
+        },
+      ],
+      prescriptions: [],
+      reminders: [
+        {
+          id: "rem-seed-201",
+          patientId: "patient-002",
+          prescriptionId: "rx-seed-201",
+          medicineName: "Sample Atorvastatin",
+          dosage: "10 mg",
+          scheduledTime: "09:00 PM",
+          status: "pending",
+          updatedAt: now,
+          isSimulated: true,
+        },
+      ],
+      alerts: [],
+    },
+    {
+      profile: {
+        id: "patient-003",
+        name: "Lakshmi Devi",
+        age: 69,
+        preferredLanguage: "hi",
+        conditions: ["Osteoarthritis", "Mild hypertension"],
+        caregiverName: "Rohan Verma",
+        doctorName: "Dr. Vikram Rao",
+        isSimulated: true,
+      },
+      vitals: [
+        {
+          id: "v-seed-301",
+          patientId: "patient-003",
+          metric: "heart_rate",
+          value: 70,
+          unit: "bpm",
+          source: "virtual_wearable",
+          isSimulated: true,
+          recordedAt: now,
+          scenarioId: "normal-day",
+        },
+        {
+          id: "v-seed-302",
+          patientId: "patient-003",
+          metric: "spo2",
+          value: 98,
+          unit: "%",
+          source: "virtual_wearable",
+          isSimulated: true,
+          recordedAt: now,
+          scenarioId: "normal-day",
+        },
+      ],
+      labs: [
+        {
+          id: "lab-seed-301",
+          patientId: "patient-003",
+          metric: "weight",
+          value: 58,
+          unit: "kg",
+          referenceRange: "Sample baseline",
+          source: "simulated_lab",
+          isSimulated: true,
+          recordedAt: now,
+        },
+      ],
+      events: [
+        {
+          id: "evt-seed-301",
+          patientId: "patient-003",
+          type: "normal_reading",
+          title: "Morning baseline check (Simulated)",
+          detail: "Resting vitals within sample baseline.",
+          urgent: false,
+          source: "virtual_wearable",
+          isSimulated: true,
+          recordedAt: now,
+        },
+      ],
+      prescriptions: [],
+      reminders: [
+        {
+          id: "rem-seed-301",
+          patientId: "patient-003",
+          prescriptionId: "rx-seed-301",
+          medicineName: "Sample Calcium + D3",
+          dosage: "500 mg",
+          scheduledTime: "08:30 AM",
+          status: "taken",
+          updatedAt: now,
+          isSimulated: true,
+        },
+      ],
+      alerts: [],
+    },
   ];
 }
 
@@ -192,6 +346,8 @@ interface PatientStoreContextValue {
   setActiveRole: (role: DashboardRole) => void;
   setActivePatientId: (id: string) => void;
   triggerScenario: (scenarioId: SimulationScenarioId) => void;
+  toggleSimulation: () => void;
+  setSpeedMultiplier: (speed: 1 | 5 | 10) => void;
   acknowledgeAlert: (alertId: string) => void;
   updateReminderStatus: (reminderId: string, status: MedicationReminder["status"]) => void;
   addPrescription: (rx: Omit<Prescription, "id" | "createdAt" | "isSimulated">) => void;
@@ -216,8 +372,18 @@ export function PatientStoreProvider({ children }: { children: ReactNode }) {
     setStore((prev) => ({ ...prev, activeRole: role }));
   }, []);
 
-  const setActivePatientId = useCallback((id: string) => {
-    setStore((prev) => ({ ...prev, activePatientId: id }));
+  const toggleSimulation = useCallback(() => {
+    setStore((prev) => ({
+      ...prev,
+      device: { ...prev.device, isRunning: !prev.device.isRunning },
+    }));
+  }, []);
+
+  const setSpeedMultiplier = useCallback((speed: 1 | 5 | 10) => {
+    setStore((prev) => ({
+      ...prev,
+      device: { ...prev.device, speedMultiplier: speed },
+    }));
   }, []);
 
   const triggerScenario = useCallback(
@@ -268,6 +434,15 @@ export function PatientStoreProvider({ children }: { children: ReactNode }) {
     },
     [tickCount],
   );
+
+  useEffect(() => {
+    if (!store.device.isRunning) return undefined;
+    const intervalMs = Math.max(400, Math.round(2500 / store.device.speedMultiplier));
+    const timer = window.setInterval(() => {
+      triggerScenario(store.device.scenarioId);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [store.device.isRunning, store.device.scenarioId, store.device.speedMultiplier, triggerScenario]);
 
   const acknowledgeAlert = useCallback((alertId: string) => {
     const nowIso = new Date().toISOString();
@@ -366,8 +541,10 @@ export function PatientStoreProvider({ children }: { children: ReactNode }) {
       activeRole: store.activeRole,
       device: store.device,
       setActiveRole,
-      setActivePatientId,
+      setActivePatientId: (id: string) => setStore((prev) => ({ ...prev, activePatientId: id })),
       triggerScenario,
+      toggleSimulation,
+      setSpeedMultiplier,
       acknowledgeAlert,
       updateReminderStatus,
       addPrescription,
@@ -377,9 +554,9 @@ export function PatientStoreProvider({ children }: { children: ReactNode }) {
     acknowledgeAlert,
     addPrescription,
     resetStore,
-    setActivePatientId,
-    setActiveRole,
+    setSpeedMultiplier,
     store,
+    toggleSimulation,
     triggerScenario,
     updateReminderStatus,
   ]);

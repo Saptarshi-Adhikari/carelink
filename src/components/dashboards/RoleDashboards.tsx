@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Activity, BellRing, Check, ClipboardList, FlaskConical, Pill, RotateCcw, Sparkles, Stethoscope, User, Users } from "lucide-react";
+import { Activity, BellRing, Check, ClipboardList, FlaskConical, Pause, Pill, Play, Printer, RotateCcw, Sparkles, Stethoscope, User, Users } from "lucide-react";
 import { SCENARIO_DEFINITIONS } from "../../simulation/scenarioEngine";
 import { generateAIInsight } from "../../simulation/aiInsightsService";
 import { usePatientStore } from "../../simulation/patientStore";
@@ -13,17 +13,22 @@ const ROLES: { id: DashboardRole; label: string; icon: typeof User }[] = [
 
 export default function RoleDashboards() {
   const {
+    patients,
     activePatient,
     activeRole,
     device,
     setActiveRole,
+    setActivePatientId,
     triggerScenario,
+    toggleSimulation,
+    setSpeedMultiplier,
     acknowledgeAlert,
     updateReminderStatus,
     addPrescription,
     resetStore,
   } = usePatientStore();
 
+  const [sourceFilter, setSourceFilter] = useState<"all" | "virtual_wearable" | "simulated_lab">("all");
   const [rxMed, setRxMed] = useState("Sample Vitamin D3");
   const [rxDose, setRxDose] = useState("1000 IU");
   const [rxTime, setRxTime] = useState("09:00 AM");
@@ -70,9 +75,19 @@ export default function RoleDashboards() {
       </div>
 
       <div className="sim-toolbar">
-        <div className="role-switcher" role="group" aria-label="Demo role switcher (not production auth)">
+        <div className="role-switcher" role="group" aria-label="Demo role and patient switcher (not production auth)">
           <span className="sim-badge">DEMO ROLE SWITCHER (NOT PRODUCTION AUTH)</span>
           <div className="role-pills">
+            {patients.map((p) => (
+              <button
+                key={p.profile.id}
+                type="button"
+                className={`scenario-chip ${activePatient.profile.id === p.profile.id ? "is-active" : ""}`}
+                onClick={() => setActivePatientId(p.profile.id)}
+              >
+                {p.profile.name} (Sample)
+              </button>
+            ))}
             {ROLES.map((r) => {
               const Icon = r.icon;
               return (
@@ -90,7 +105,20 @@ export default function RoleDashboards() {
           </div>
         </div>
 
-        <div className="scenario-bar" role="group" aria-label="Virtual device scenario triggers">
+        <div className="scenario-bar" role="group" aria-label="Scenario Studio controls">
+          <button type="button" className="scenario-chip is-active" onClick={toggleSimulation}>
+            {device.isRunning ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Start</>}
+          </button>
+          {([1, 5, 10] as const).map((spd) => (
+            <button
+              key={spd}
+              type="button"
+              className={`scenario-chip ${device.speedMultiplier === spd ? "is-active" : ""}`}
+              onClick={() => setSpeedMultiplier(spd)}
+            >
+              {spd}x
+            </button>
+          ))}
           {(Object.keys(SCENARIO_DEFINITIONS) as SimulationScenarioId[]).map((id) => (
             <button
               key={id}
@@ -104,6 +132,11 @@ export default function RoleDashboards() {
           <button type="button" className="scenario-chip reset-chip" onClick={resetStore}>
             <RotateCcw size={13} /> Reset Demo
           </button>
+          {activeRole === "doctor" && (
+            <button type="button" className="scenario-chip" onClick={() => window.print()}>
+              <Printer size={13} /> Print Report
+            </button>
+          )}
         </div>
       </div>
 
@@ -195,14 +228,31 @@ export default function RoleDashboards() {
               ))}
             </ul>
           ) : (
-            <ul className="dash-list">
-              {activePatient.events.slice(0, 3).map((evt) => (
-                <li key={evt.id}>
-                  <span>{evt.title}</span>
-                  <small>{evt.source}</small>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="rem-actions">
+                {(["all", "virtual_wearable", "simulated_lab"] as const).map((src) => (
+                  <button
+                    key={src}
+                    type="button"
+                    className={`mini-action ${sourceFilter === src ? "" : "secondary"}`}
+                    onClick={() => setSourceFilter(src)}
+                  >
+                    {src === "all" ? "All" : src === "virtual_wearable" ? "Wearable" : "Lab"}
+                  </button>
+                ))}
+              </div>
+              <ul className="dash-list">
+                {activePatient.events
+                  .filter((evt) => sourceFilter === "all" || evt.source === sourceFilter)
+                  .slice(0, 4)
+                  .map((evt) => (
+                    <li key={evt.id}>
+                      <span>{evt.title}</span>
+                      <small>{evt.source}</small>
+                    </li>
+                  ))}
+              </ul>
+            </>
           )}
         </div>
       </div>
