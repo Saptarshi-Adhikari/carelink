@@ -180,7 +180,10 @@ export default function RoleDashboards() {
             <ul className="dash-list">
               {activePatient.alerts.slice(0, 3).map((alert) => (
                 <li key={alert.id}>
-                  <span>{alert.reason}</span>
+                  <span>
+                    {alert.reason}
+                    {alert.acknowledgement ? ` · Ack: ${alert.acknowledgement.caregiverName}` : ""}
+                  </span>
                   {alert.status === "open" && activeRole === "caregiver" ? (
                     <button type="button" className="mini-action" onClick={() => acknowledgeAlert(alert.id)}>
                       <Check size={13} /> Acknowledge
