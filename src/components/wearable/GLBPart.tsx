@@ -9,6 +9,7 @@ export interface GLBPartProps {
   index: number;
   spread: number;
   selected: boolean;
+  selectedId: string | null;
   hasSelection: boolean;
   partsProgressRef: RefObject<number>;
   onSelect: (id: string) => void;
@@ -22,6 +23,7 @@ export default function GLBPart({
   index,
   spread,
   selected,
+  selectedId,
   hasSelection,
   partsProgressRef,
   onSelect,
@@ -67,6 +69,13 @@ export default function GLBPart({
     const dimmed = hasSelection && !selected;
     clonedScene.traverse((child) => {
       if (!(child instanceof THREE.Mesh) || !child.material) return;
+      const isMaxMesh = child.name.toLowerCase().includes("max30102");
+      const subDimmed =
+        asset.id === "esp32_max" &&
+        ((selectedId === "esp32" && isMaxMesh) || (selectedId === "max" && !isMaxMesh));
+      const meshSelected = selected && !subDimmed;
+      const meshDimmed = dimmed || subDimmed;
+
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       for (const mat of materials) {
         const orig = mat.userData.__carelinkOrig as
@@ -79,11 +88,11 @@ export default function GLBPart({
             }
           | undefined;
 
-        if (selected) {
+        if (meshSelected) {
           mat.transparent = orig ? orig.transparent && asset.renderMode === "transparent" : false;
           mat.opacity = 1;
           mat.depthWrite = true;
-        } else if (dimmed) {
+        } else if (meshDimmed) {
           mat.transparent = true;
           mat.opacity = 0.2;
           mat.depthWrite = false;
@@ -94,9 +103,9 @@ export default function GLBPart({
         }
 
         if (mat instanceof THREE.MeshStandardMaterial) {
-          if (selected || hovered) {
+          if (meshSelected || hovered) {
             mat.emissive.copy(highlightEmissive);
-            mat.emissiveIntensity = selected ? 0.32 : 0.16;
+            mat.emissiveIntensity = meshSelected ? 0.32 : 0.16;
           } else if (orig?.emissive) {
             mat.emissive.copy(orig.emissive);
             mat.emissiveIntensity = orig.emissiveIntensity;
@@ -108,7 +117,7 @@ export default function GLBPart({
         mat.needsUpdate = true;
       }
     });
-  }, [asset.renderMode, clonedScene, hasSelection, hovered, selected]);
+  }, [asset.id, asset.renderMode, clonedScene, hasSelection, hovered, selected, selectedId]);
 
   useEffect(() => {
     return () => {
