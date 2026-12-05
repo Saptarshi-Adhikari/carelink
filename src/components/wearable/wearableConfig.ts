@@ -37,11 +37,16 @@ export interface WearableConfig {
     durationSeconds: number;
     reducedMotionDurationSeconds: number;
   };
+  partsTransition: {
+    durationSeconds: number;
+    reducedMotionDurationSeconds: number;
+  };
   rope: {
     particleCount: number;
     radius: number;
     damping: number;
     iterations: number;
+    bendingStiffness: number;
     gravity: number;
     clearance: number;
     leftAttachmentOffset: Vector3Tuple;
@@ -115,11 +120,16 @@ export const WEARABLE_CONFIG: WearableConfig = {
     durationSeconds: 1.4,
     reducedMotionDurationSeconds: 0.08,
   },
+  partsTransition: {
+    durationSeconds: 1.05,
+    reducedMotionDurationSeconds: 0.08,
+  },
   rope: {
-    particleCount: 28,
+    particleCount: 36,
     radius: 0.011,
     damping: 0.92,
     iterations: 6,
+    bendingStiffness: 0.25,
     gravity: -1.6,
     clearance: 0.016,
     leftAttachmentOffset: [-0.022, 0.145, 0.01],

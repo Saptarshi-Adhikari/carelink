@@ -16,7 +16,7 @@ export interface NecklacePhysicsState {
 
 function buildInitialParticles(count: number, clearance: number): THREE.Vector3[] {
   const controlVectors = WEARABLE_CONFIG.strap.points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
-  const curve = new THREE.CatmullRomCurve3(controlVectors, false, "catmullrom", 0.5);
+  const curve = new THREE.CatmullRomCurve3(controlVectors, false, "centripetal");
   const particles: THREE.Vector3[] = [];
   for (let i = 0; i < count; i += 1) {
     const t = i / (count - 1);
@@ -33,7 +33,7 @@ function buildInitialParticles(count: number, clearance: number): THREE.Vector3[
  * the exact procedural bust profile.
  */
 export function useNecklacePhysics(): NecklacePhysicsState {
-  const { particleCount, radius, damping, iterations, gravity, clearance, guides } = WEARABLE_CONFIG.rope;
+  const { particleCount, radius, damping, iterations, bendingStiffness, gravity, clearance, guides } = WEARABLE_CONFIG.rope;
   const totalClearance = radius + clearance;
   const leftNeckIdx = Math.round((particleCount - 1) * 0.34);
   const rearNapeIdx = Math.round((particleCount - 1) * 0.5);
@@ -43,6 +43,7 @@ export function useNecklacePhysics(): NecklacePhysicsState {
     curr: THREE.Vector3[];
     prev: THREE.Vector3[];
     restLengths: number[];
+    bendRestLengths: number[];
     tempDelta: THREE.Vector3;
     tempLeft: THREE.Vector3;
     tempRight: THREE.Vector3;
@@ -52,13 +53,18 @@ export function useNecklacePhysics(): NecklacePhysicsState {
     const curr = buildInitialParticles(particleCount, totalClearance);
     const prev = curr.map((p) => p.clone());
     const restLengths: number[] = [];
+    const bendRestLengths: number[] = [];
     for (let i = 0; i < curr.length - 1; i += 1) {
       restLengths.push(curr[i].distanceTo(curr[i + 1]));
+    }
+    for (let i = 0; i < curr.length - 2; i += 1) {
+      bendRestLengths.push(curr[i].distanceTo(curr[i + 2]));
     }
     stateRef.current = {
       curr,
       prev,
       restLengths,
+      bendRestLengths,
       tempDelta: new THREE.Vector3(),
       tempLeft: new THREE.Vector3(),
       tempRight: new THREE.Vector3(),
@@ -120,6 +126,27 @@ export function useNecklacePhysics(): NecklacePhysicsState {
 
           const pinA = i === 0;
           const pinB = i + 1 === n - 1;
+          if (pinA && pinB) continue;
+          if (pinA) {
+            b.addScaledVector(s.tempDelta, -diff);
+          } else if (pinB) {
+            a.addScaledVector(s.tempDelta, diff);
+          } else {
+            a.addScaledVector(s.tempDelta, diff * 0.5);
+            b.addScaledVector(s.tempDelta, -diff * 0.5);
+          }
+        }
+
+        // Second-neighbor bending constraints prevent sharp angular kinks
+        for (let i = 0; i < n - 2; i += 1) {
+          const a = s.curr[i];
+          const b = s.curr[i + 2];
+          s.tempDelta.subVectors(b, a);
+          const dist = s.tempDelta.length();
+          if (dist < 1e-6) continue;
+          const diff = ((dist - s.bendRestLengths[i]) / dist) * bendingStiffness;
+          const pinA = i === 0;
+          const pinB = i + 2 === n - 1;
           if (pinA && pinB) continue;
           if (pinA) {
             b.addScaledVector(s.tempDelta, -diff);

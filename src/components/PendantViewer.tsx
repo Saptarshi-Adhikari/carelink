@@ -1,4 +1,4 @@
-import { Canvas, ThreeEvent, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, ThreeEvent, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { parts, type PendantPart } from "../data";
 import WearableRig from "./wearable/WearableRig";
 import ExperienceTransition, { type TransitionDirection } from "./wearable/ExperienceTransition";
+import PartsTransition, { type PartsTransitionDirection } from "./wearable/PartsTransition";
 import { WEARABLE_CONFIG } from "./wearable/wearableConfig";
 
 type ExperienceStage = "wearable" | "device" | "parts";
@@ -219,21 +220,65 @@ function PartStandIn({ part, position, selected }: { part: PendantPart; position
   );
 }
 
+function AnimatedPartGroup({
+  index,
+  targetPosition,
+  partsProgressRef,
+  onClick,
+  children,
+}: {
+  index: number;
+  targetPosition: [number, number, number];
+  partsProgressRef: RefObject<number>;
+  onClick: (event: ThreeEvent<MouseEvent>) => void;
+  children: React.ReactNode;
+}) {
+  const groupRef = useRef<THREE.Group | null>(null);
+
+  useFrame(() => {
+    const group = groupRef.current;
+    if (!group) return;
+    const raw = partsProgressRef.current;
+    const stagger = Math.min(0.28, index * 0.035);
+    const localT = THREE.MathUtils.clamp((raw - stagger) / (1 - stagger), 0, 1);
+    const eased = localT * localT * (3 - 2 * localT);
+    group.position.set(
+      targetPosition[0] * eased,
+      targetPosition[1] * eased,
+      targetPosition[2] * eased,
+    );
+    group.scale.setScalar(0.7 + 0.3 * eased);
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      onClick={onClick}
+      onPointerOver={() => { document.body.style.cursor = "pointer"; }}
+      onPointerOut={() => { document.body.style.cursor = ""; }}
+    >
+      {children}
+    </group>
+  );
+}
+
 function ExplodedParts({
   spread,
   selected,
   library,
+  partsProgressRef,
   onSelect,
 }: {
   spread: number;
   selected: string | null;
   library: PartLibrary | null;
+  partsProgressRef: RefObject<number>;
   onSelect: (id: string) => void;
 }) {
   return (
     <group>
       <ShellGhost onSelect={onSelect} />
-      {parts.filter((part) => part.id !== "loop").map((part) => {
+      {parts.filter((part) => part.id !== "loop").map((part, index) => {
         const item = layout[part.id];
         const position: [number, number, number] = [item.position[0], item.position[1], item.position[2] + item.spread * spread];
         const handleClick = (event: ThreeEvent<MouseEvent>) => {
@@ -245,7 +290,13 @@ function ExplodedParts({
         const scale = model ? (fit[part.id] ?? 0.7) / Math.max(model.size[0] || 1, model.size[1] || 1) : 1;
 
         return (
-          <group key={part.id} position={position} onClick={handleClick} onPointerOver={() => { document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
+          <AnimatedPartGroup
+            key={part.id}
+            index={index}
+            targetPosition={position}
+            partsProgressRef={partsProgressRef}
+            onClick={handleClick}
+          >
             {model ? (
               <group scale={scale}>
                 <LibraryShapes model={model} color={part.color} highlight={selected === part.id} />
@@ -256,7 +307,7 @@ function ExplodedParts({
               <PartStandIn part={part} position={[0, 0, 0]} selected={selected === part.id} />
             )}
             <mesh position={[0, 0, 0]} visible={false}><sphereGeometry args={[0.42, 12, 12]} /><meshBasicMaterial transparent opacity={0} /></mesh>
-          </group>
+          </AnimatedPartGroup>
         );
       })}
     </group>
@@ -341,6 +392,7 @@ function HotspotLayer({ onSelect, selectedId }: { onSelect: (id: string) => void
 export default function PendantViewer() {
   const [stage, setStage] = useState<ExperienceStage>("wearable");
   const [transitionDirection, setTransitionDirection] = useState<TransitionDirection>("idle");
+  const [partsTransitionDirection, setPartsTransitionDirection] = useState<PartsTransitionDirection>("idle");
   const [view, setView] = useState<Viewpoint>("front");
   const [autoRotate, setAutoRotate] = useState(() => typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [wireframe, setWireframe] = useState(false);
@@ -354,7 +406,9 @@ export default function PendantViewer() {
   const pendantGroupRef = useRef<THREE.Group | null>(null);
   const wearableGroupRef = useRef<THREE.Group | null>(null);
   const pendingSelectionRef = useRef<string | null>(null);
-  const isTransitioning = transitionDirection !== "idle";
+  const pendingWearableReturnRef = useRef(false);
+  const partsProgressRef = useRef(0);
+  const isTransitioning = transitionDirection !== "idle" || partsTransitionDirection !== "idle";
 
   const setPendantGroupRef = useCallback((node: THREE.Group | null) => {
     pendantGroupRef.current = node;
@@ -397,15 +451,44 @@ export default function PendantViewer() {
     setTransitionDirection("to-device");
   }, [isTransitioning, stage]);
 
+  const enterPartsStage = useCallback(() => {
+    if (isTransitioning || stage === "parts") return;
+    setAutoRotate(false);
+    setWireframe(false);
+    partsProgressRef.current = 0;
+    setStage("parts");
+    setPartsTransitionDirection("to-parts");
+  }, [isTransitioning, stage]);
+
+  const exitPartsStage = useCallback(() => {
+    if (isTransitioning || stage !== "parts") return;
+    setAutoRotate(false);
+    setSelectedId(null);
+    setPartsTransitionDirection("to-device");
+  }, [isTransitioning, stage]);
+
   const enterWearableStage = useCallback(() => {
     if (isTransitioning || stage === "wearable") return;
     pendingSelectionRef.current = null;
     setSelectedId(null);
     setWireframe(false);
     setAutoRotate(false);
-    if (stage === "parts") setStage("device");
+    if (stage === "parts") {
+      pendingWearableReturnRef.current = true;
+      setPartsTransitionDirection("to-device");
+      return;
+    }
     setTransitionDirection("to-wearable");
   }, [isTransitioning, stage]);
+
+  const handlePartsTransitionComplete = useCallback((target: "device" | "parts") => {
+    setPartsTransitionDirection("idle");
+    setStage(target);
+    if (target === "device" && pendingWearableReturnRef.current) {
+      pendingWearableReturnRef.current = false;
+      setTransitionDirection("to-wearable");
+    }
+  }, []);
 
   const handleTransitionComplete = useCallback((target: "wearable" | "device") => {
     setTransitionDirection("idle");
@@ -414,9 +497,15 @@ export default function PendantViewer() {
 
     if (target === "device" && pendingId) {
       const part = parts.find((item) => item.id === pendingId);
-      setStage(part?.group === "inside" ? "parts" : "device");
       setSelectedId(pendingId);
-      setView("front");
+      if (part?.group === "inside") {
+        partsProgressRef.current = 0;
+        setStage("parts");
+        setPartsTransitionDirection("to-parts");
+      } else {
+        setStage("device");
+        setView("front");
+      }
       return;
     }
 
@@ -438,7 +527,11 @@ export default function PendantViewer() {
     }
     setSelectedId((prev) => (prev === id ? null : id));
     const part = parts.find((item) => item.id === id);
-    if (part?.group === "inside") setStage("parts");
+    if (part?.group === "inside") {
+      partsProgressRef.current = 0;
+      setStage("parts");
+      setPartsTransitionDirection("to-parts");
+    }
   }, [enterDeviceStage, isTransitioning, stage]);
 
   const navigateToStage = useCallback((target: ExperienceStage) => {
@@ -451,9 +544,7 @@ export default function PendantViewer() {
       if (stage === "wearable") {
         enterDeviceStage();
       } else {
-        setStage("device");
-        setSelectedId(null);
-        setView("front");
+        exitPartsStage();
       }
       return;
     }
@@ -462,10 +553,9 @@ export default function PendantViewer() {
       pendingSelectionRef.current = "esp32";
       enterDeviceStage();
     } else {
-      setStage("parts");
-      setAutoRotate(false);
+      enterPartsStage();
     }
-  }, [enterDeviceStage, enterWearableStage, isTransitioning, stage]);
+  }, [enterDeviceStage, enterPartsStage, enterWearableStage, exitPartsStage, isTransitioning, stage]);
 
   const goToView = (next: Viewpoint) => {
     if (isTransitioning) return;
@@ -474,10 +564,13 @@ export default function PendantViewer() {
   };
 
   const toggleMode = (next: "device" | "parts") => {
-    if (isTransitioning) return;
-    setStage(next);
+    if (isTransitioning || next === stage) return;
     setSelectedId(null);
-    if (next === "device") setView("front");
+    if (next === "parts") {
+      enterPartsStage();
+    } else {
+      exitPartsStage();
+    }
   };
 
   const controls = [
@@ -528,7 +621,7 @@ export default function PendantViewer() {
                     <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
                   </WearableRig>
                 ) : (
-                  <ExplodedParts spread={spread} selected={selectedId} library={library} onSelect={handleSelect} />
+                  <ExplodedParts spread={spread} selected={selectedId} library={library} partsProgressRef={partsProgressRef} onSelect={handleSelect} />
                 )}
               </Suspense>
               {stage === "device" && !isTransitioning && <HotspotLayer onSelect={handleSelect} selectedId={selectedId} />}
@@ -551,6 +644,12 @@ export default function PendantViewer() {
                 wearableGroupRef={wearableGroupRef}
                 controlsRef={controlsRef}
                 onComplete={handleTransitionComplete}
+              />
+              <PartsTransition
+                direction={partsTransitionDirection}
+                partsProgressRef={partsProgressRef}
+                controlsRef={controlsRef}
+                onComplete={handlePartsTransitionComplete}
               />
             </Canvas>
             {stage === "wearable" && !isTransitioning && (

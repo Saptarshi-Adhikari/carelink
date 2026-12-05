@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { projectPointOutsideBust } from "./ProceduralMannequin";
 import { useNecklacePhysics } from "./useNecklacePhysics";
 import { WEARABLE_CONFIG } from "./wearableConfig";
 
@@ -16,12 +17,12 @@ export interface NecklaceStrapProps {
   visible?: boolean;
 }
 
-const TUBULAR_SEGMENTS = 56;
-const RADIAL_SEGMENTS = 10;
+const TUBULAR_SEGMENTS = 128;
+const RADIAL_SEGMENTS = 12;
 
 function updateTubePositions(
   geometry: THREE.BufferGeometry,
-  particles: THREE.Vector3[],
+  curve: THREE.CatmullRomCurve3,
   radius: number,
   tangent: THREE.Vector3,
   normal: THREE.Vector3,
@@ -31,18 +32,14 @@ function updateTubePositions(
 ) {
   const posAttr = geometry.getAttribute("position") as THREE.BufferAttribute;
   const normAttr = geometry.getAttribute("normal") as THREE.BufferAttribute;
-  const n = particles.length;
 
   for (let i = 0; i <= TUBULAR_SEGMENTS; i += 1) {
-    const u = (i / TUBULAR_SEGMENTS) * (n - 1);
-    const idx = Math.min(Math.floor(u), n - 2);
-    const frac = u - idx;
-
-    point.lerpVectors(particles[idx], particles[idx + 1], frac);
-
-    const prevIdx = Math.max(0, idx - 1);
-    const nextIdx = Math.min(n - 1, idx + 2);
-    tangent.subVectors(particles[nextIdx], particles[prevIdx]).normalize();
+    const u = i / TUBULAR_SEGMENTS;
+    curve.getPoint(u, point);
+    if (i > 0 && i < TUBULAR_SEGMENTS) {
+      projectPointOutsideBust(point, radius + 0.004, point);
+    }
+    curve.getTangent(u, tangent).normalize();
     if (tangent.lengthSq() < 1e-6) tangent.set(1, 0, 0);
 
     up.set(0, 1, 0);
@@ -82,10 +79,14 @@ export default function NecklaceStrap({
 }: NecklaceStrapProps) {
   const physics = useNecklacePhysics();
 
+  const curve = useMemo(
+    () => new THREE.CatmullRomCurve3(physics.particles, false, "centripetal"),
+    [physics],
+  );
+
   const geometry = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3(physics.particles, false, "catmullrom", 0.5);
     return new THREE.TubeGeometry(curve, TUBULAR_SEGMENTS, radius, RADIAL_SEGMENTS, false);
-  }, [physics, radius]);
+  }, [curve, radius]);
 
   useEffect(() => {
     return () => {
@@ -137,7 +138,7 @@ export default function NecklaceStrap({
 
     updateTubePositions(
       geometry,
-      physics.particles,
+      curve,
       radius,
       tempTangent.current,
       tempNormal.current,
