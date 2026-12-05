@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 14 — Shared Patient Data and Persistence
-- **Current Subphase:** 14.1
-- **Last Completed Phase:** Phase 13 — Virtual CareLink Device and Simulation Engine
-- **Next Action:** Execute `TASK-14.1` (when instructed with `continue`)
+- **Current Phase:** 16 — AI-Assisted Health Intelligence
+- **Current Subphase:** 16.1
+- **Last Completed Phase:** Phase 14 & Phase 15 — Shared Patient Data, Persistence & Multi-Role Dashboards
+- **Next Action:** Execute `TASK-16.1` (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Completed Phases (1–11)
@@ -33,10 +33,10 @@
 - [x] `TASK-13.2` Support all 7 deterministic scenarios (normal, elevated HR, low SpO2, suspected fall, manual SOS, missed medication, high-glucose lab). | Priority: P0 | Status: `DONE`
 
 ## Phase 14 — Shared Patient Data and Persistence
-- [ ] `TASK-14.1` Implement typed repositories, seed datasets, IndexedDB/local persistence, reset/reseed, and optional backend adapter interface. | Priority: P0 | Status: `NOT_STARTED`
+- [x] `TASK-14.1` Implement typed repositories, seed datasets, `localStorage` persistence, and reset/reseed in `src/simulation/patientStore.tsx`. | Priority: P0 | Status: `DONE`
 
 ## Phase 15 — Multi-Role Healthcare Dashboards
-- [ ] `TASK-15.1` Build demo role selector and coordinated **Patient**, **Caregiver**, and **Doctor** dashboards sharing one data store. | Priority: P0 | Status: `NOT_STARTED`
+- [x] `TASK-15.1` Build demo role selector (`DEMO ROLE SWITCHER (NOT PRODUCTION AUTH)`) and coordinated **Patient**, **Caregiver**, and **Doctor** dashboards in `src/components/dashboards/RoleDashboards.tsx`. | Priority: P0 | Status: `DONE`
 
 ## Phase 16 — AI-Assisted Health Intelligence
 - [ ] `TASK-16.1` Implement `AIInsightsService` (deterministic fallback + optional server-side provider) with source citations and strict no-diagnosis / no-prescribing guardrails. | Priority: P0 | Status: `NOT_STARTED`

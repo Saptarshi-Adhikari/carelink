@@ -26,8 +26,10 @@ import {
   Zap,
 } from "lucide-react";
 import CareConsole from "./components/CareConsole";
+import RoleDashboards from "./components/dashboards/RoleDashboards";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext";
+import { PatientStoreProvider } from "./simulation/patientStore";
 import { useSpeech } from "./hooks/useSpeech";
 const PendantViewer = lazy(() => import("./components/PendantViewer"));
 const HeroPendantModel = lazy(() => import("./components/HeroPendant"));
@@ -325,7 +327,8 @@ function Footer() {
 export default function App() {
   return (
     <LanguageProvider>
-      <MotionConfig reducedMotion="user">
+      <PatientStoreProvider>
+        <MotionConfig reducedMotion="user">
       <div className="app-shell">
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
@@ -335,6 +338,7 @@ export default function App() {
           <DeferredPendantViewer />
           <CareSection />
           <CareConsole />
+          <RoleDashboards />
           <PlatformSection />
           <TrustSection />
           <RoadmapSection />
@@ -343,6 +347,7 @@ export default function App() {
         <Footer />
       </div>
       </MotionConfig>
+      </PatientStoreProvider>
     </LanguageProvider>
   );
 }

@@ -97,3 +97,10 @@
 - **Files Created:** `src/simulation/scenarioEngine.ts`
 - **Files Modified:** `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS).
+
+## Phases 14 & 15 — Shared Patient Data, Persistence & Multi-Role Dashboards
+- **Date:** 2026-12-06
+- **Subphases Completed:** `TASK-14.1`, `TASK-15.1`
+- **Files Created:** `src/simulation/patientStore.tsx`, `src/components/dashboards/RoleDashboards.tsx`
+- **Files Modified:** `src/App.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); interactive browser verification (`NOT_TESTED` in terminal-only session).
