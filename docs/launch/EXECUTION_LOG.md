@@ -37,3 +37,10 @@
 - **Subphases Completed:** 5.1–5.3 (`TASK-5.1` through `TASK-5.3`)
 - **Files Modified:** `src/App.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); browser autoplay/reduced-motion check (`NOT_TESTED` in terminal-only session).
+
+## Phase 6 — Advanced Three.js Camera and Transitions
+- **Date:** 2026-12-05
+- **Subphases Completed:** 6.1–6.3 (`TASK-6.1` through `TASK-6.3`)
+- **Files Created:** `src/hooks/useReducedMotion.ts`
+- **Files Modified:** `src/components/PendantViewer.tsx`, `src/components/wearable/ExperienceTransition.tsx`, `src/components/wearable/PartsTransition.tsx`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); browser camera damping check (`NOT_TESTED` in terminal-only session).

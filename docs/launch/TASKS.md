@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 6 — Advanced Three.js Camera and Transitions
-- **Current Subphase:** 6.1
-- **Last Completed Phase:** Phase 5 — Interactive Care Journey and Visual Motion
-- **Next Action:** Execute Phase 6 (when instructed with `continue`)
+- **Current Phase:** 7 — Three.js Asset Optimisation
+- **Current Subphase:** 7.1
+- **Last Completed Phase:** Phase 6 — Advanced Three.js Camera and Transitions
+- **Next Action:** Execute Phase 7 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -54,6 +54,12 @@
 - [x] `TASK-5.2` Add `Step n of 8` indicator and progress connector bar. | Priority: P0 | Status: `DONE`
 - [x] `TASK-5.3` Add optional autoplay/pause toggle that pauses on manual click or `prefers-reduced-motion`. | Priority: P1 | Status: `DONE`
 
+## Phase 6 — Advanced Three.js Camera and Transitions
+
+- [x] `TASK-6.1` Create shared `src/hooks/useReducedMotion.ts` hook. | Priority: P0 | Status: `DONE`
+- [x] `TASK-6.2` Replace instant `StageControls` camera snaps with damped `useFrame` interpolation. | Priority: P0 | Status: `DONE`
+- [x] `TASK-6.3` Wire `useReducedMotion()` into `ExperienceTransition`, `PartsTransition`, and `StageControls`. | Priority: P0 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 6:** Advanced Three.js Camera and Transitions (`NOT_STARTED`)
+- **Phase 7:** Three.js Asset Optimisation (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

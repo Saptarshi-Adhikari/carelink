@@ -1,4 +1,4 @@
-import { Canvas, ThreeEvent, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, ThreeEvent, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -6,6 +6,7 @@ import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume
 import * as THREE from "three";
 import { parts } from "../data";
 import { useLanguage } from "../context/LanguageContext";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import WearableRig from "./wearable/WearableRig";
 import ExperienceTransition, { type TransitionDirection } from "./wearable/ExperienceTransition";
 import PartsTransition, { type PartsTransitionDirection } from "./wearable/PartsTransition";
@@ -208,26 +209,52 @@ function StageControls({
   isTransitioning: boolean;
 }) {
   const { camera } = useThree();
+  const reducedMotion = useReducedMotion();
+  const animatingRef = useRef(false);
+  const targetPosRef = useRef(new THREE.Vector3());
+  const targetLookRef = useRef(new THREE.Vector3());
+
   useEffect(() => {
     if (!controlsRef.current || isTransitioning) return;
     if (stage === "wearable") {
       camera.up.set(0, 1, 0);
-      camera.position.set(...WEARABLE_CONFIG.camera.wearable.position);
-      controlsRef.current.target.set(...WEARABLE_CONFIG.camera.wearable.target);
-      controlsRef.current.update();
-      return;
+      targetPosRef.current.set(...WEARABLE_CONFIG.camera.wearable.position);
+      targetLookRef.current.set(...WEARABLE_CONFIG.camera.wearable.target);
+    } else {
+      const directions: Record<Viewpoint, [number, number, number]> = {
+        front: [0, 0, 3.8],
+        side: [3.7, 0.2, 0.55],
+        back: [0, 0, -3.8],
+        top: [0.1, 3.8, 0.25],
+      };
+      camera.up.set(0, view === "top" ? 0 : 1, view === "top" ? 1 : 0);
+      targetPosRef.current.set(...directions[view]);
+      targetLookRef.current.set(...WEARABLE_CONFIG.camera.device.target);
     }
-    const directions: Record<Viewpoint, [number, number, number]> = {
-      front: [0, 0, 3.8],
-      side: [3.7, 0.2, 0.55],
-      back: [0, 0, -3.8],
-      top: [0.1, 3.8, 0.25],
-    };
-    camera.up.set(0, view === "top" ? 0 : 1, view === "top" ? 1 : 0);
-    camera.position.set(...directions[view]);
-    controlsRef.current.target.set(...WEARABLE_CONFIG.camera.device.target);
+
+    if (reducedMotion) {
+      camera.position.copy(targetPosRef.current);
+      controlsRef.current.target.copy(targetLookRef.current);
+      controlsRef.current.update();
+      animatingRef.current = false;
+    } else {
+      animatingRef.current = true;
+    }
+  }, [camera, controlsRef, isTransitioning, reducedMotion, stage, view]);
+
+  useFrame((_, delta) => {
+    if (!animatingRef.current || isTransitioning || !controlsRef.current) return;
+    const alpha = 1 - Math.exp(-8 * Math.min(delta, 0.05));
+    camera.position.lerp(targetPosRef.current, alpha);
+    controlsRef.current.target.lerp(targetLookRef.current, alpha);
     controlsRef.current.update();
-  }, [camera, controlsRef, isTransitioning, stage, view]);
+    if (camera.position.distanceTo(targetPosRef.current) < 0.015) {
+      camera.position.copy(targetPosRef.current);
+      controlsRef.current.target.copy(targetLookRef.current);
+      controlsRef.current.update();
+      animatingRef.current = false;
+    }
+  });
 
   return null;
 }

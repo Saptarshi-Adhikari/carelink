@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { WEARABLE_CONFIG } from "./wearableConfig";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 export type PartsTransitionDirection = "idle" | "to-parts" | "to-device";
 
@@ -27,6 +28,7 @@ export default function PartsTransition({
   onComplete,
 }: PartsTransitionProps) {
   const { camera } = useThree();
+  const prefersReducedMotion = useReducedMotion();
   const activeDirRef = useRef<PartsTransitionDirection>("idle");
   const rawProgressRef = useRef(0);
   const startCamPosRef = useRef(new THREE.Vector3());
@@ -61,9 +63,6 @@ export default function PartsTransition({
     const dir = activeDirRef.current;
     if (dir === "idle") return;
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = prefersReducedMotion
       ? WEARABLE_CONFIG.partsTransition.reducedMotionDurationSeconds
       : WEARABLE_CONFIG.partsTransition.durationSeconds;
