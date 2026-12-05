@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 12 — Simulation-First System Architecture
-- **Current Subphase:** 12.1
-- **Last Completed Phase:** Phase 11 — Public Demo Deployment
-- **Next Action:** Execute `TASK-12.1` (when instructed with `continue`)
+- **Current Phase:** 13 — Virtual CareLink Device and Simulation Engine
+- **Current Subphase:** 13.1
+- **Last Completed Phase:** Phase 12 — Simulation-First System Architecture
+- **Next Action:** Execute `TASK-13.1` (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Completed Phases (1–11)
@@ -25,8 +25,8 @@
 - Physical ESP32 firmware, GPIO wiring, BLE GATT hardware pairing, Android BLE bridge, and physical sensor/medical testing — `OUT_OF_SCOPE` (superseded by simulation-first roadmap Phases 12–19).
 
 ## Phase 12 — Simulation-First System Architecture
-- [ ] `TASK-12.1` Audit existing CareLink architecture & define virtual wearable + domain models (`Patient`, `VitalReading`, `LaboratoryResult`, `HealthEvent`, `Prescription`, `Alert`, roles, provenance). | Priority: P0 | Status: `NOT_STARTED`
-- [ ] `TASK-12.2` Define local-first persistence, repository interfaces, AI service contract, and privacy/consent boundaries. | Priority: P0 | Status: `NOT_STARTED`
+- [x] `TASK-12.1` Audit existing CareLink architecture & define virtual wearable + domain models (`Patient`, `VitalReading`, `LaboratoryResult`, `HealthEvent`, `Prescription`, `Alert`, roles, provenance) in `src/simulation/types.ts`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-12.2` Define local-first persistence, repository interfaces, AI service contract, and privacy/consent boundaries in `docs/launch/SIMULATION_ARCHITECTURE.md`. | Priority: P0 | Status: `DONE`
 
 ## Phase 13 — Virtual CareLink Device and Simulation Engine
 - [ ] `TASK-13.1` Build `VirtualDeviceSimulator`, deterministic `ScenarioEngine`, HR/SpO2/motion/battery/online streams, and independently sourced lab scenarios. | Priority: P0 | Status: `NOT_STARTED`
