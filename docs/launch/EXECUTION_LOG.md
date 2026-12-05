@@ -31,3 +31,9 @@
 - **Subphases Completed:** 4.1–4.5 (`TASK-4.1` through `TASK-4.5`)
 - **Files Modified:** `src/components/CareConsole.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); interactive browser SOS/fall/ack walkthrough (`NOT_TESTED` in terminal-only session).
+
+## Phase 5 — Interactive Care Journey and Visual Motion
+- **Date:** 2026-12-05
+- **Subphases Completed:** 5.1–5.3 (`TASK-5.1` through `TASK-5.3`)
+- **Files Modified:** `src/App.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); browser autoplay/reduced-motion check (`NOT_TESTED` in terminal-only session).

@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 5 — Interactive Care Journey and Visual Motion
-- **Current Subphase:** 5.1
-- **Last Completed Phase:** Phase 4 — CareConsole Live Demonstration
-- **Next Action:** Execute Phase 5 (when instructed with `continue`)
+- **Current Phase:** 6 — Advanced Three.js Camera and Transitions
+- **Current Subphase:** 6.1
+- **Last Completed Phase:** Phase 5 — Interactive Care Journey and Visual Motion
+- **Next Action:** Execute Phase 6 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -48,6 +48,12 @@
 - [x] `TASK-4.4` Add simulated notification channel indicators (`DEMONSTRATION ONLY`). | Priority: P0 | Status: `DONE`
 - [x] `TASK-4.5` Fix event-log state updates using functional updates to preserve history. | Priority: P0 | Status: `DONE`
 
+## Phase 5 — Interactive Care Journey and Visual Motion
+
+- [x] `TASK-5.1` Assign unique `lucide-react` icons to all 8 care journey steps. | Priority: P0 | Status: `DONE`
+- [x] `TASK-5.2` Add `Step n of 8` indicator and progress connector bar. | Priority: P0 | Status: `DONE`
+- [x] `TASK-5.3` Add optional autoplay/pause toggle that pauses on manual click or `prefers-reduced-motion`. | Priority: P1 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 5:** Interactive Care Journey and Visual Motion (`NOT_STARTED`)
+- **Phase 6:** Advanced Three.js Camera and Transitions (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

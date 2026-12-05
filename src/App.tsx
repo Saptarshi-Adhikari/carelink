@@ -171,6 +171,7 @@ function NeedSection() {
 
 function CareSection() {
   const [stepIndex, setStepIndex] = useState(0);
+  const [autoplay, setAutoplay] = useState(false);
   const { language, setLanguage } = useLanguage();
   const step = careSteps[stepIndex];
   const langNames: Record<Language, string> = { en: "English", bn: "বাংলা", hi: "हिन्दी" };
@@ -179,6 +180,29 @@ function CareSection() {
   useEffect(() => {
     stop();
   }, [language, stepIndex, stop]);
+
+  useEffect(() => {
+    if (!autoplay) return undefined;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setAutoplay(false);
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setStepIndex((prev) => (prev + 1) % careSteps.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [autoplay]);
+
+  const stepIcons = [
+    <Activity size={27} />,
+    <CircleHelp size={27} />,
+    <Heart size={27} />,
+    <AudioLines size={27} />,
+    <Radio size={27} />,
+    <ShieldCheck size={27} />,
+    <HeartPulse size={27} />,
+    <LockKeyhole size={27} />,
+  ];
 
   const handleToggleSpeech = () => {
     if (speaking) {
@@ -196,12 +220,19 @@ function CareSection() {
         </motion.div>
         <motion.p className="section-intro" {...reveal}>From wearable readings to consent-led response and secure care history, each stage supports the person and their authorised care circle.</motion.p>
       </div>
+      <div className="care-progress-bar" aria-label={`Step ${stepIndex + 1} of ${careSteps.length}`}>
+        <span className="care-step-counter">Step {stepIndex + 1} of {careSteps.length}</span>
+        <div className="care-progress-track"><span style={{ width: `${((stepIndex + 1) / careSteps.length) * 100}%` }} /></div>
+        <button type="button" className="care-autoplay-btn" onClick={() => setAutoplay((v) => !v)} aria-pressed={autoplay}>
+          {autoplay ? "Pause tour" : "Auto-advance"}
+        </button>
+      </div>
       <div className="care-flow">
         <div className="care-step-nav" role="group" aria-label="MediSync CareLink workflow stages">
-          {careSteps.map((item, index) => <button key={item.title} id={`care-tab-${index}`} aria-pressed={stepIndex === index} onClick={() => setStepIndex(index)} className={stepIndex === index ? "care-step-button selected" : "care-step-button"}><span className="step-count">0{index + 1}</span><strong>{item.title}</strong><ChevronRight size={18} className="step-chevron" /></button>)}
+          {careSteps.map((item, index) => <button key={item.title} id={`care-tab-${index}`} aria-pressed={stepIndex === index} onClick={() => { setAutoplay(false); setStepIndex(index); }} className={stepIndex === index ? "care-step-button selected" : "care-step-button"}><span className="step-count">0{index + 1}</span><strong>{item.title}</strong><ChevronRight size={18} className="step-chevron" /></button>)}
         </div>
         <motion.div className="care-step-panel" key={stepIndex} aria-live="polite" aria-label={`Workflow stage ${stepIndex + 1}: ${step.title}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32 }}>
-          <div className="step-illustration" aria-hidden="true"><div className={`step-orb step-orb-${stepIndex}`}><span>{stepIndex === 0 ? <Activity size={27} /> : stepIndex === 1 ? <CircleHelp size={27} /> : stepIndex === 2 ? <Heart size={27} /> : <AudioLines size={27} />}</span><i className="orb-ring ring-a" /><i className="orb-ring ring-b" /><i className="orb-dot dot-a" /><i className="orb-dot dot-b" /></div><span className="illustration-caption">{step.title.toUpperCase()} · WITH CARE</span></div>
+          <div className="step-illustration" aria-hidden="true"><div className={`step-orb step-orb-${stepIndex}`}><span>{stepIcons[stepIndex] ?? <Activity size={27} />}</span><i className="orb-ring ring-a" /><i className="orb-ring ring-b" /><i className="orb-dot dot-a" /><i className="orb-dot dot-b" /></div><span className="illustration-caption">{step.title.toUpperCase()} · WITH CARE</span></div>
           <div className="step-copy"><span className="overline">{step.kicker}</span><h3>{step.title} what matters.</h3><p>{step.body}</p>
             <div className="voice-demo"><span className="voice-icon"><Volume2 size={17} /></span><div><small>VOICE PROMPT</small><p>“{step.voice[language]}”</p></div><button onClick={handleToggleSpeech} aria-pressed={speaking} aria-label={speaking ? `Stop ${step.title} prompt` : `Hear ${step.title} example read aloud`} title={speaking ? "Stop reading" : "Hear this prompt"}><Volume2 size={16} /></button></div>
             {(missingVoiceNotice || error) && <p className="voice-notice" role="status">{error ?? missingVoiceNotice}</p>}
