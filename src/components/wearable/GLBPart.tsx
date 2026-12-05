@@ -9,6 +9,7 @@ export interface GLBPartProps {
   index: number;
   spread: number;
   selected: boolean;
+  hasSelection: boolean;
   partsProgressRef: RefObject<number>;
   onSelect: (id: string) => void;
 }
@@ -21,6 +22,7 @@ export default function GLBPart({
   index,
   spread,
   selected,
+  hasSelection,
   partsProgressRef,
   onSelect,
 }: GLBPartProps) {
@@ -35,10 +37,26 @@ export default function GLBPart({
         child.castShadow = true;
         child.receiveShadow = true;
         if (child.material) {
-          const mat = Array.isArray(child.material)
+          const cloned = Array.isArray(child.material)
             ? child.material.map((m) => m.clone())
             : child.material.clone();
-          child.material = mat;
+          const list = Array.isArray(cloned) ? cloned : [cloned];
+          for (const mat of list) {
+            if (asset.renderMode === "transparent" && mat instanceof THREE.MeshStandardMaterial) {
+              mat.transparent = true;
+              mat.opacity = 0.38;
+              mat.depthWrite = false;
+              mat.roughness = 0.15;
+            }
+            mat.userData.__carelinkOrig = {
+              transparent: mat.transparent,
+              opacity: mat.opacity,
+              depthWrite: mat.depthWrite,
+              emissive: mat instanceof THREE.MeshStandardMaterial ? mat.emissive.clone() : null,
+              emissiveIntensity: mat instanceof THREE.MeshStandardMaterial ? mat.emissiveIntensity : 0,
+            };
+          }
+          child.material = cloned;
         }
       }
     });
@@ -46,28 +64,51 @@ export default function GLBPart({
   }, [scene]);
 
   useEffect(() => {
+    const dimmed = hasSelection && !selected;
     clonedScene.traverse((child) => {
       if (!(child instanceof THREE.Mesh) || !child.material) return;
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       for (const mat of materials) {
+        const orig = mat.userData.__carelinkOrig as
+          | {
+              transparent: boolean;
+              opacity: number;
+              depthWrite: boolean;
+              emissive: THREE.Color | null;
+              emissiveIntensity: number;
+            }
+          | undefined;
+
+        if (selected) {
+          mat.transparent = orig ? orig.transparent && asset.renderMode === "transparent" : false;
+          mat.opacity = 1;
+          mat.depthWrite = true;
+        } else if (dimmed) {
+          mat.transparent = true;
+          mat.opacity = 0.2;
+          mat.depthWrite = false;
+        } else if (orig) {
+          mat.transparent = orig.transparent;
+          mat.opacity = orig.opacity;
+          mat.depthWrite = orig.depthWrite;
+        }
+
         if (mat instanceof THREE.MeshStandardMaterial) {
-          if (asset.renderMode === "transparent") {
-            mat.transparent = true;
-            mat.opacity = 0.38;
-            mat.depthWrite = false;
-            mat.roughness = 0.15;
-          }
           if (selected || hovered) {
             mat.emissive.copy(highlightEmissive);
-            mat.emissiveIntensity = selected ? 0.35 : 0.18;
+            mat.emissiveIntensity = selected ? 0.32 : 0.16;
+          } else if (orig?.emissive) {
+            mat.emissive.copy(orig.emissive);
+            mat.emissiveIntensity = orig.emissiveIntensity;
           } else {
             mat.emissive.copy(zeroEmissive);
             mat.emissiveIntensity = 0;
           }
         }
+        mat.needsUpdate = true;
       }
     });
-  }, [asset.renderMode, clonedScene, hovered, selected]);
+  }, [asset.renderMode, clonedScene, hasSelection, hovered, selected]);
 
   useEffect(() => {
     return () => {

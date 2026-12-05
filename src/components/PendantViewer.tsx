@@ -172,6 +172,7 @@ function ExplodedParts({
             index={index}
             spread={spread}
             selected={selected !== null && asset.selectionIds.includes(selected)}
+            hasSelection={selected !== null}
             partsProgressRef={partsProgressRef}
             onSelect={onSelect}
           />
