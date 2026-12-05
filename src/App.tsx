@@ -26,6 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import CareConsole from "./components/CareConsole";
+import { useSpeech } from "./hooks/useSpeech";
 const PendantViewer = lazy(() => import("./components/PendantViewer"));
 const HeroPendantModel = lazy(() => import("./components/HeroPendant"));
 import { careSteps, type Language } from "./data";
@@ -172,12 +173,18 @@ function CareSection() {
   const [language, setLanguage] = useState<Language>("en");
   const step = careSteps[stepIndex];
   const langNames: Record<Language, string> = { en: "English", bn: "বাংলা", hi: "हिन्दी" };
-  const speak = () => {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(step.voice[language]);
-    utterance.lang = language === "bn" ? "bn-IN" : language === "hi" ? "hi-IN" : "en-IN";
-    window.speechSynthesis.speak(utterance);
+  const { speaking, error, missingVoiceNotice, speak, stop } = useSpeech(language);
+
+  useEffect(() => {
+    stop();
+  }, [language, stepIndex, stop]);
+
+  const handleToggleSpeech = () => {
+    if (speaking) {
+      stop();
+    } else {
+      speak(step.voice[language], language);
+    }
   };
   return (
     <section className="care-section section-pad" id="care" aria-labelledby="care-title">
@@ -195,7 +202,8 @@ function CareSection() {
         <motion.div className="care-step-panel" key={stepIndex} aria-live="polite" aria-label={`Workflow stage ${stepIndex + 1}: ${step.title}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32 }}>
           <div className="step-illustration" aria-hidden="true"><div className={`step-orb step-orb-${stepIndex}`}><span>{stepIndex === 0 ? <Activity size={27} /> : stepIndex === 1 ? <CircleHelp size={27} /> : stepIndex === 2 ? <Heart size={27} /> : <AudioLines size={27} />}</span><i className="orb-ring ring-a" /><i className="orb-ring ring-b" /><i className="orb-dot dot-a" /><i className="orb-dot dot-b" /></div><span className="illustration-caption">{step.title.toUpperCase()} · WITH CARE</span></div>
           <div className="step-copy"><span className="overline">{step.kicker}</span><h3>{step.title} what matters.</h3><p>{step.body}</p>
-            <div className="voice-demo"><span className="voice-icon"><Volume2 size={17} /></span><div><small>VOICE PROMPT</small><p>“{step.voice[language]}”</p></div><button onClick={speak} aria-label={`Hear ${step.title} example read aloud`} title="Hear this prompt"><Volume2 size={16} /></button></div>
+            <div className="voice-demo"><span className="voice-icon"><Volume2 size={17} /></span><div><small>VOICE PROMPT</small><p>“{step.voice[language]}”</p></div><button onClick={handleToggleSpeech} aria-pressed={speaking} aria-label={speaking ? `Stop ${step.title} prompt` : `Hear ${step.title} example read aloud`} title={speaking ? "Stop reading" : "Hear this prompt"}><Volume2 size={16} /></button></div>
+            {(missingVoiceNotice || error) && <p className="voice-notice" role="status">{error ?? missingVoiceNotice}</p>}
             <div className="language-tags"><span>Available in</span>{(Object.keys(langNames) as Language[]).map((code) => <button key={code} aria-pressed={language === code} onClick={() => setLanguage(code)}>{langNames[code]}</button>)}</div>
           </div>
         </motion.div>

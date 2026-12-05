@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 2 — Trilingual Speech Reliability
-- **Current Subphase:** 2.1
-- **Last Completed Phase:** Phase 1 — Demo Integrity and Safety
-- **Next Action:** Execute Phase 2 (when instructed with `continue`)
+- **Current Phase:** 3 — Complete Multilingual Interface
+- **Current Subphase:** 3.1
+- **Last Completed Phase:** Phase 2 — Trilingual Speech Reliability
+- **Next Action:** Execute Phase 3 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -22,7 +22,16 @@
 - [x] `TASK-1.10` Correct `TODO.md` task verbs and statuses. | Priority: P1 | Status: `DONE`
 - [x] `TASK-1.11` Create `README.md` with setup instructions and accurate prototype status. | Priority: P1 | Status: `DONE`
 
+## Phase 2 — Trilingual Speech Reliability
+
+- [x] `TASK-2.1` Audit existing `speechSynthesis` code (`App.tsx`). | Priority: P0 | Status: `DONE`
+- [x] `TASK-2.2` Create `src/hooks/useSpeech.ts` with language voice registry. | Priority: P0 | Status: `DONE`
+- [x] `TASK-2.3` Load voices using `getVoices()` and `voiceschanged`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-2.4` Select matching language voice, rate (`0.94`), and speaking/error states. | Priority: P0 | Status: `DONE`
+- [x] `TASK-2.5` Cancel speech on language change, step change, and unmount. | Priority: P0 | Status: `DONE`
+- [x] `TASK-2.6` Show honest missing-voice notice when native BN/HI/EN voice is unavailable. | Priority: P0 | Status: `DONE`
+- [x] `TASK-2.7` Integrate `useSpeech` into `CareSection` in `src/App.tsx`. | Priority: P0 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 2:** Trilingual Speech Reliability (`NOT_STARTED`)
 - **Phase 3:** Complete Multilingual Interface (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

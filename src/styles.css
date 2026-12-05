@@ -851,3 +851,11 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
     border-left: 0;
   }
 }
+
+/* Phase 2 — Speech notice */
+.voice-notice {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #5b6d6b;
+}
