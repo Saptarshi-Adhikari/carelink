@@ -826,3 +826,28 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
     min-height: 32px;
   }
 }
+
+/* Explorer grid overflow & medium-desktop stacking fix */
+.explorer-shell {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+}
+
+.explorer-main,
+.explorer-aside {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1280px) {
+  .explorer-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .explorer-aside {
+    border-top: 1px solid #e1e9e1;
+    border-left: 0;
+  }
+}

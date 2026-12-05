@@ -354,6 +354,26 @@ export default function PendantViewer() {
   const wearableGroupRef = useRef<THREE.Group | null>(null);
   const pendingSelectionRef = useRef<string | null>(null);
   const isTransitioning = transitionDirection !== "idle";
+
+  const setPendantGroupRef = useCallback((node: THREE.Group | null) => {
+    pendantGroupRef.current = node;
+    if (node && transitionDirection === "idle" && stage !== "parts") {
+      const isWearable = stage === "wearable";
+      if (isWearable) {
+        node.position.set(...WEARABLE_CONFIG.pendant.position);
+      } else {
+        node.position.set(0, 0, 0);
+      }
+      node.rotation.set(
+        isWearable ? WEARABLE_CONFIG.pendant.rotation[0] : 0,
+        isWearable ? WEARABLE_CONFIG.pendant.rotation[1] : 0,
+        isWearable ? WEARABLE_CONFIG.pendant.rotation[2] : 0,
+      );
+      node.scale.setScalar(
+        isWearable ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale,
+      );
+    }
+  }, [stage, transitionDirection]);
   const selectedPart = parts.find((part) => part.id === selectedId) ?? null;
   const onModelStatus = useCallback((ready: boolean, failed: boolean) => { setModelReady(ready); setModelFailed(failed); }, []);
 
@@ -498,7 +518,7 @@ export default function PendantViewer() {
                   </group>
                 )}
                 {stage !== "parts" ? (
-                  <group ref={pendantGroupRef}>
+                  <group ref={setPendantGroupRef}>
                     <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
                   </group>
                 ) : (

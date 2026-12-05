@@ -65,6 +65,7 @@ export default function ExperienceTransition({
   const startCamPosRef = useRef(new THREE.Vector3());
   const startTargetRef = useRef(new THREE.Vector3());
   const cachedMaterialsRef = useRef<THREE.MeshStandardMaterial[]>([]);
+  const lastAppliedIdleStageRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (wearableGroupRef.current) {
@@ -117,7 +118,23 @@ export default function ExperienceTransition({
 
   useFrame((_, delta) => {
     const dir = activeDirRef.current;
-    if (dir === "idle") return;
+    if (dir === "idle") {
+      if (pendantGroupRef.current && stage !== "parts" && lastAppliedIdleStageRef.current !== stage) {
+        const isWearable = stage === "wearable";
+        pendantGroupRef.current.position.copy(isWearable ? wearablePos : devicePos);
+        pendantGroupRef.current.rotation.set(
+          isWearable ? WEARABLE_CONFIG.pendant.rotation[0] : 0,
+          isWearable ? WEARABLE_CONFIG.pendant.rotation[1] : 0,
+          isWearable ? WEARABLE_CONFIG.pendant.rotation[2] : 0,
+        );
+        pendantGroupRef.current.scale.setScalar(
+          isWearable ? WEARABLE_CONFIG.pendant.wearableScale : WEARABLE_CONFIG.pendant.deviceScale,
+        );
+        lastAppliedIdleStageRef.current = stage;
+      }
+      return;
+    }
+    lastAppliedIdleStageRef.current = null;
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
