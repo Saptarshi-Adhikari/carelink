@@ -70,3 +70,10 @@
 - **Files Created:** `src/components/ErrorBoundary.tsx`, `.github/workflows/ci.yml`
 - **Files Modified:** `src/App.tsx`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); Vitest/Playwright suites (`NOT_TESTED` — not installed).
+
+## Phase 11 — Public Demo Deployment
+- **Date:** 2026-12-05
+- **Subphases Completed:** 11.1–11.2 (`TASK-11.1`, `TASK-11.2`); `TASK-11.3` marked `NOT_TESTED` (requires Vercel account & physical devices).
+- **Files Created:** `docs/launch/DEMO_LAUNCH_CHECKLIST.md`
+- **Files Modified:** `vercel.json`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); live public URL & real-device checks (`NOT_TESTED`).

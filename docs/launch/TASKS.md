@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 11 — Public Demo Deployment
-- **Current Subphase:** 11.1
-- **Last Completed Phase:** Phase 10 — Automated Testing and Reliability
-- **Next Action:** Execute Phase 11 (when instructed with `continue`)
+- **Current Phase:** 12 — Real Product Architecture and Hardware Specification (Hardware/Credentials Blocked)
+- **Current Subphase:** 12.1
+- **Last Completed Phase:** Phase 11 — Public Demo Deployment
+- **Next Action:** Provide hardware specs / Vercel deployment confirmation before Phase 12
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -82,6 +82,12 @@
 - [x] `TASK-10.2` Wrap `PendantViewer` and `HeroPendantModel` in `ErrorBoundary` in `src/App.tsx`. | Priority: P0 | Status: `DONE`
 - [x] `TASK-10.3` Add `.github/workflows/ci.yml` running `pnpm install --frozen-lockfile` and `pnpm build`. | Priority: P0 | Status: `DONE`
 
+## Phase 11 — Public Demo Deployment
+
+- [x] `TASK-11.1` Configure SPA routing rewrite and `/models/*` caching in `vercel.json`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-11.2` Create `docs/launch/DEMO_LAUNCH_CHECKLIST.md` with build settings & asset credits. | Priority: P0 | Status: `DONE`
+- [ ] `TASK-11.3` Verify live public Vercel URL, demo laptop, and real mobile device. | Priority: P0 | Status: `NOT_TESTED` (Requires Vercel account deployment & physical devices)
+
 ## Upcoming Phases
-- **Phase 11:** Public Demo Deployment (`NOT_STARTED`)
+- **Phase 12–18:** Hardware, Android BLE, Firebase, SMS/WhatsApp, and 112 escalation (`BLOCKED` pending physical hardware specs & provider credentials)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)
