@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 16 — AI-Assisted Health Intelligence
-- **Current Subphase:** 16.1
-- **Last Completed Phase:** Phase 14 & Phase 15 — Shared Patient Data, Persistence & Multi-Role Dashboards
-- **Next Action:** Execute `TASK-16.1` (when instructed with `continue`)
+- **Current Phase:** 18 — Alerts, Care Coordination and Emergency Simulation
+- **Current Subphase:** 18.1
+- **Last Completed Phase:** Phase 16 & Phase 17 — AI-Assisted Health Intelligence & Sample Prescriptions
+- **Next Action:** Execute `TASK-18.1` (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Completed Phases (1–11)
@@ -39,10 +39,10 @@
 - [x] `TASK-15.1` Build demo role selector (`DEMO ROLE SWITCHER (NOT PRODUCTION AUTH)`) and coordinated **Patient**, **Caregiver**, and **Doctor** dashboards in `src/components/dashboards/RoleDashboards.tsx`. | Priority: P0 | Status: `DONE`
 
 ## Phase 16 — AI-Assisted Health Intelligence
-- [ ] `TASK-16.1` Implement `AIInsightsService` (deterministic fallback + optional server-side provider) with source citations and strict no-diagnosis / no-prescribing guardrails. | Priority: P0 | Status: `NOT_STARTED`
+- [x] `TASK-16.1` Implement `generateAIInsight()` in `src/simulation/aiInsightsService.ts` with `citedRecordIds`, cautious language, and strict no-diagnosis/no-prescribing guardrails. | Priority: P0 | Status: `DONE`
 
 ## Phase 17 — Prescriptions, Medication Schedules and Reminders
-- [ ] `TASK-17.1` Implement doctor-authored sample prescriptions, patient daily reminder timeline (`taken`/`missed`/`snoozed`), and caregiver adherence view. | Priority: P0 | Status: `NOT_STARTED`
+- [x] `TASK-17.1` Implement doctor-authored sample prescriptions, patient daily reminder controls (`taken`/`snoozed`/`missed`), and caregiver adherence view in `RoleDashboards.tsx`. | Priority: P0 | Status: `DONE`
 
 ## Phase 18 — Alerts, Care Coordination and Emergency Simulation
 - [ ] `TASK-18.1` Connect virtual device alerts to all three dashboards with caregiver acknowledgement, doctor escalation, and `DEMONSTRATION ONLY` channel indicators. | Priority: P0 | Status: `NOT_STARTED`

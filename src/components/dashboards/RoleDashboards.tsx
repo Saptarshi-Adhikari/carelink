@@ -1,5 +1,7 @@
-import { Activity, BellRing, Check, ClipboardList, FlaskConical, Pill, RotateCcw, Stethoscope, User, Users } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Activity, BellRing, Check, ClipboardList, FlaskConical, Pill, RotateCcw, Sparkles, Stethoscope, User, Users } from "lucide-react";
 import { SCENARIO_DEFINITIONS } from "../../simulation/scenarioEngine";
+import { generateAIInsight } from "../../simulation/aiInsightsService";
 import { usePatientStore } from "../../simulation/patientStore";
 import type { DashboardRole, SimulationScenarioId } from "../../simulation/types";
 
@@ -18,8 +20,38 @@ export default function RoleDashboards() {
     triggerScenario,
     acknowledgeAlert,
     updateReminderStatus,
+    addPrescription,
     resetStore,
   } = usePatientStore();
+
+  const [rxMed, setRxMed] = useState("Sample Vitamin D3");
+  const [rxDose, setRxDose] = useState("1000 IU");
+  const [rxTime, setRxTime] = useState("09:00 AM");
+
+  const insight = generateAIInsight(activePatient, activeRole);
+
+  const handleCreateRx = (event: FormEvent) => {
+    event.preventDefault();
+    if (!rxMed.trim() || !rxDose.trim()) return;
+    addPrescription({
+      patientId: activePatient.profile.id,
+      clinicianName: activePatient.profile.doctorName,
+      status: "approved",
+      startDate: "2026-12-06",
+      endDate: "2027-01-05",
+      items: [
+        {
+          id: `rx-item-${Date.now()}`,
+          medicineName: rxMed.trim(),
+          dosage: rxDose.trim(),
+          route: "Oral",
+          frequency: "Once daily",
+          timing: rxTime.trim() || "09:00 AM",
+          instructions: "Sample clinician-approved schedule (demo only).",
+        },
+      ],
+    });
+  };
 
   const latestHr = activePatient.vitals.find((v) => v.metric === "heart_rate");
   const latestSpo2 = activePatient.vitals.find((v) => v.metric === "spo2");
@@ -125,13 +157,11 @@ export default function RoleDashboards() {
               <li key={rem.id}>
                 <span>{rem.medicineName} ({rem.dosage}) · {rem.scheduledTime}</span>
                 {activeRole === "patient" ? (
-                  <button
-                    type="button"
-                    className="mini-action"
-                    onClick={() => updateReminderStatus(rem.id, rem.status === "taken" ? "pending" : "taken")}
-                  >
-                    {rem.status === "taken" ? "Taken ✓" : "Mark taken"}
-                  </button>
+                  <div className="rem-actions">
+                    <button type="button" className="mini-action" onClick={() => updateReminderStatus(rem.id, "taken")}>Taken</button>
+                    <button type="button" className="mini-action secondary" onClick={() => updateReminderStatus(rem.id, "snoozed")}>Snooze</button>
+                    <button type="button" className="mini-action secondary" onClick={() => updateReminderStatus(rem.id, "missed")}>Missed</button>
+                  </div>
                 ) : (
                   <strong>{rem.status}</strong>
                 )}
@@ -172,6 +202,39 @@ export default function RoleDashboards() {
             </ul>
           )}
         </div>
+      </div>
+
+      <div className="dashboard-grid secondary-grid">
+        <div className="dash-card ai-card">
+          <div className="dash-card-head">
+            <Sparkles size={17} />
+            <h3>AI-Assisted Summary</h3>
+            <span className="provenance-tag">DEMO-GENERATED INSIGHT</span>
+          </div>
+          <p className="ai-summary">{insight.summary}</p>
+          <ul className="dash-list">
+            {insight.highlights.map((item, i) => (
+              <li key={i}><span>• {item}</span></li>
+            ))}
+          </ul>
+          <p className="ai-caution">{insight.cautionNote} (Cited records: {insight.citedRecordIds.length})</p>
+        </div>
+
+        {activeRole === "doctor" && (
+          <div className="dash-card">
+            <div className="dash-card-head">
+              <Stethoscope size={17} />
+              <h3>Doctor Sample Prescription</h3>
+              <span className="provenance-tag lab-tag">DEMO / SYNTHETIC</span>
+            </div>
+            <form className="rx-form" onSubmit={handleCreateRx}>
+              <input value={rxMed} onChange={(e) => setRxMed(e.target.value)} aria-label="Sample medicine name" placeholder="Sample medicine" />
+              <input value={rxDose} onChange={(e) => setRxDose(e.target.value)} aria-label="Sample dosage" placeholder="Dosage" />
+              <input value={rxTime} onChange={(e) => setRxTime(e.target.value)} aria-label="Scheduled time" placeholder="Time" />
+              <button type="submit" className="mini-action">Approve sample Rx</button>
+            </form>
+          </div>
+        )}
       </div>
     </section>
   );

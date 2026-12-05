@@ -1152,3 +1152,45 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
     grid-template-columns: 1fr;
   }
 }
+
+/* Phases 16–17 — AI Insights & Sample Prescription */
+.secondary-grid {
+  margin-top: 16px;
+}
+
+.ai-summary {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #102e31;
+}
+
+.ai-caution {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  color: #5b6d6b;
+}
+
+.rem-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.mini-action.secondary {
+  background: rgba(23, 56, 58, 0.1);
+  color: #17383a;
+}
+
+.rx-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rx-form input {
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 56, 58, 0.18);
+  background: #ffffff;
+  font-size: 0.82rem;
+}

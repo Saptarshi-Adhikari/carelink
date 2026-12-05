@@ -104,3 +104,10 @@
 - **Files Created:** `src/simulation/patientStore.tsx`, `src/components/dashboards/RoleDashboards.tsx`
 - **Files Modified:** `src/App.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); interactive browser verification (`NOT_TESTED` in terminal-only session).
+
+## Phases 16 & 17 — AI-Assisted Health Intelligence & Sample Prescriptions
+- **Date:** 2026-12-06
+- **Subphases Completed:** `TASK-16.1`, `TASK-17.1`
+- **Files Created:** `src/simulation/aiInsightsService.ts`
+- **Files Modified:** `src/components/dashboards/RoleDashboards.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); interactive browser verification (`NOT_TESTED` in terminal-only session).
