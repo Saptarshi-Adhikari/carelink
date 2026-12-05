@@ -2,92 +2,50 @@
 
 ## Current Execution State
 
-- **Current Phase:** 12 — Real Product Architecture and Hardware Specification (Hardware/Credentials Blocked)
+- **Current Phase:** 12 — Simulation-First System Architecture
 - **Current Subphase:** 12.1
 - **Last Completed Phase:** Phase 11 — Public Demo Deployment
-- **Next Action:** Provide hardware specs / Vercel deployment confirmation before Phase 12
+- **Next Action:** Execute `TASK-12.1` (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
-## Phase 1 — Demo Integrity and Safety
+## Completed Phases (1–11)
+- **Phase 1 (`TASK-1.1`–`TASK-1.11`):** Demo Integrity and Safety — `DONE`
+- **Phase 2 (`TASK-2.1`–`TASK-2.7`):** Trilingual Speech Reliability — `DONE`
+- **Phase 3 (`TASK-3.1`–`TASK-3.5`):** Complete Multilingual Interface — `DONE`
+- **Phase 4 (`TASK-4.1`–`TASK-4.5`):** CareConsole Live Demonstration — `DONE`
+- **Phase 5 (`TASK-5.1`–`TASK-5.3`):** Interactive Care Journey and Visual Motion — `DONE`
+- **Phase 6 (`TASK-6.1`–`TASK-6.3`):** Advanced Three.js Camera and Transitions — `DONE`
+- **Phase 7 (`TASK-7.1`–`TASK-7.3`):** Three.js Asset Optimisation — `DONE`
+- **Phase 8 (`TASK-8.1`–`TASK-8.2`):** Mobile and Responsive Performance — `DONE`
+- **Phase 9 (`TASK-9.1`–`TASK-9.2`):** Accessibility and Design System — `DONE`
+- **Phase 10 (`TASK-10.1`–`TASK-10.3`):** Automated Testing and Reliability — `DONE`
+- **Phase 11 (`TASK-11.1`–`TASK-11.2`):** Public Demo Deployment (`TASK-11.3` live URL check `NOT_TESTED`) — `DONE`
 
-- [x] `TASK-1.1` Audit all hard-coded readings (`App.tsx`, `CareConsole.tsx`). | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.2` Add visible `SAMPLE` labels to hero BPM and CareConsole BPM/SpO2 cards. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.3` Clearly label CareConsole readings as demonstration data. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.4` Qualify the `55g` product-weight claim as an indicative target. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.5` Audit Trust section audit-log and token claims. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.6` Put non-implemented Trust/workflow features into future/planned tense. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.7` Ensure no UI implies an SMS or WhatsApp message was actually sent. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.8` Ensure no UI implies 112 was actually contacted. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.9` Preserve non-diagnostic and prototype disclaimers. | Priority: P0 | Status: `DONE`
-- [x] `TASK-1.10` Correct `TODO.md` task verbs and statuses. | Priority: P1 | Status: `DONE`
-- [x] `TASK-1.11` Create `README.md` with setup instructions and accurate prototype status. | Priority: P1 | Status: `DONE`
+## Superseded / Out-of-Scope Hardware Tasks
+- Physical ESP32 firmware, GPIO wiring, BLE GATT hardware pairing, Android BLE bridge, and physical sensor/medical testing — `OUT_OF_SCOPE` (superseded by simulation-first roadmap Phases 12–19).
 
-## Phase 2 — Trilingual Speech Reliability
+## Phase 12 — Simulation-First System Architecture
+- [ ] `TASK-12.1` Audit existing CareLink architecture & define virtual wearable + domain models (`Patient`, `VitalReading`, `LaboratoryResult`, `HealthEvent`, `Prescription`, `Alert`, roles, provenance). | Priority: P0 | Status: `NOT_STARTED`
+- [ ] `TASK-12.2` Define local-first persistence, repository interfaces, AI service contract, and privacy/consent boundaries. | Priority: P0 | Status: `NOT_STARTED`
 
-- [x] `TASK-2.1` Audit existing `speechSynthesis` code (`App.tsx`). | Priority: P0 | Status: `DONE`
-- [x] `TASK-2.2` Create `src/hooks/useSpeech.ts` with language voice registry. | Priority: P0 | Status: `DONE`
-- [x] `TASK-2.3` Load voices using `getVoices()` and `voiceschanged`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-2.4` Select matching language voice, rate (`0.94`), and speaking/error states. | Priority: P0 | Status: `DONE`
-- [x] `TASK-2.5` Cancel speech on language change, step change, and unmount. | Priority: P0 | Status: `DONE`
-- [x] `TASK-2.6` Show honest missing-voice notice when native BN/HI/EN voice is unavailable. | Priority: P0 | Status: `DONE`
-- [x] `TASK-2.7` Integrate `useSpeech` into `CareSection` in `src/App.tsx`. | Priority: P0 | Status: `DONE`
+## Phase 13 — Virtual CareLink Device and Simulation Engine
+- [ ] `TASK-13.1` Build `VirtualDeviceSimulator`, deterministic `ScenarioEngine`, HR/SpO2/motion/battery/online streams, and independently sourced lab scenarios. | Priority: P0 | Status: `NOT_STARTED`
+- [ ] `TASK-13.2` Add scenario presets (normal, elevated HR, low SpO2, suspected fall, manual SOS, missed medication, high glucose) and play/pause/reset/speed controls. | Priority: P0 | Status: `NOT_STARTED`
 
-## Phase 3 — Complete Multilingual Interface
+## Phase 14 — Shared Patient Data and Persistence
+- [ ] `TASK-14.1` Implement typed repositories, seed datasets, IndexedDB/local persistence, reset/reseed, and optional backend adapter interface. | Priority: P0 | Status: `NOT_STARTED`
 
-- [x] `TASK-3.1` Create `src/context/LanguageContext.tsx` with EN/BN/HI glossary. | Priority: P0 | Status: `DONE`
-- [x] `TASK-3.2` Persist language preference in `localStorage` and initialize from `navigator.language`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-3.3` Set `document.documentElement.lang` on language change. | Priority: P0 | Status: `DONE`
-- [x] `TASK-3.4` Connect `App.tsx` (`CareSection`) and `PendantViewer.tsx` stage labels to `useLanguage()`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-3.5` Add locale-aware `formatTime()` helper (`en-IN` / `bn-IN` / `hi-IN`). | Priority: P1 | Status: `DONE`
+## Phase 15 — Multi-Role Healthcare Dashboards
+- [ ] `TASK-15.1` Build demo role selector and coordinated **Patient**, **Caregiver**, and **Doctor** dashboards sharing one data store. | Priority: P0 | Status: `NOT_STARTED`
 
-## Phase 4 — CareConsole Live Demonstration
+## Phase 16 — AI-Assisted Health Intelligence
+- [ ] `TASK-16.1` Implement `AIInsightsService` (deterministic fallback + optional server-side provider) with source citations and strict no-diagnosis / no-prescribing guardrails. | Priority: P0 | Status: `NOT_STARTED`
 
-- [x] `TASK-4.1` Replace static sparkline bars with rolling SVG vitals trace (`hrHistory`, `spo2History`). | Priority: P0 | Status: `DONE`
-- [x] `TASK-4.2` Add visible response countdown ring with urgency styling. | Priority: P0 | Status: `DONE`
-- [x] `TASK-4.3` Add caregiver acknowledgement action (`acknowledgeAlert`) recording demo caregiver & timestamp. | Priority: P0 | Status: `DONE`
-- [x] `TASK-4.4` Add simulated notification channel indicators (`DEMONSTRATION ONLY`). | Priority: P0 | Status: `DONE`
-- [x] `TASK-4.5` Fix event-log state updates using functional updates to preserve history. | Priority: P0 | Status: `DONE`
+## Phase 17 — Prescriptions, Medication Schedules and Reminders
+- [ ] `TASK-17.1` Implement doctor-authored sample prescriptions, patient daily reminder timeline (`taken`/`missed`/`snoozed`), and caregiver adherence view. | Priority: P0 | Status: `NOT_STARTED`
 
-## Phase 5 — Interactive Care Journey and Visual Motion
+## Phase 18 — Alerts, Care Coordination and Emergency Simulation
+- [ ] `TASK-18.1` Connect virtual device alerts to all three dashboards with caregiver acknowledgement, doctor escalation, and `DEMONSTRATION ONLY` channel indicators. | Priority: P0 | Status: `NOT_STARTED`
 
-- [x] `TASK-5.1` Assign unique `lucide-react` icons to all 8 care journey steps. | Priority: P0 | Status: `DONE`
-- [x] `TASK-5.2` Add `Step n of 8` indicator and progress connector bar. | Priority: P0 | Status: `DONE`
-- [x] `TASK-5.3` Add optional autoplay/pause toggle that pauses on manual click or `prefers-reduced-motion`. | Priority: P1 | Status: `DONE`
-
-## Phase 6 — Advanced Three.js Camera and Transitions
-
-- [x] `TASK-6.1` Create shared `src/hooks/useReducedMotion.ts` hook. | Priority: P0 | Status: `DONE`
-- [x] `TASK-6.2` Replace instant `StageControls` camera snaps with damped `useFrame` interpolation. | Priority: P0 | Status: `DONE`
-- [x] `TASK-6.3` Wire `useReducedMotion()` into `ExperienceTransition`, `PartsTransition`, and `StageControls`. | Priority: P0 | Status: `DONE`
-
-## Phase 7 — Three.js Asset Optimisation
-
-- [x] `TASK-7.1` Audit all GLB & binary asset sizes (`public/models/`). | Priority: P0 | Status: `DONE`
-- [x] `TASK-7.2` Add idle-time preloading of Inside-stage GLB assets (`useGLTF.preload`) when entering `device` stage. | Priority: P0 | Status: `DONE`
-- [x] `TASK-7.3` Configure long-lived immutable `Cache-Control` headers for `/models/*` in `vercel.json`. | Priority: P1 | Status: `DONE`
-
-## Phase 8 — Mobile and Responsive Performance
-
-- [x] `TASK-8.1` Disable unwanted camera panning (`enablePan={false}`) and clamp polar angle (`0.12π–0.88π`) in `OrbitControls`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-8.2` Set `touch-action: none` on `.viewer-stage canvas` to prevent page-scroll conflicts during 3D gestures. | Priority: P0 | Status: `DONE`
-
-## Phase 9 — Accessibility and Design System
-
-- [x] `TASK-9.1` Add `Escape`-to-clear selection in `PendantViewer.tsx`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-9.2` Enforce `min-height: 40px` touch targets and `focus-visible` outlines on interactive controls. | Priority: P0 | Status: `DONE`
-
-## Phase 10 — Automated Testing and Reliability
-
-- [x] `TASK-10.1` Create `src/components/ErrorBoundary.tsx` with a designed WebGL-unavailable fallback. | Priority: P0 | Status: `DONE`
-- [x] `TASK-10.2` Wrap `PendantViewer` and `HeroPendantModel` in `ErrorBoundary` in `src/App.tsx`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-10.3` Add `.github/workflows/ci.yml` running `pnpm install --frozen-lockfile` and `pnpm build`. | Priority: P0 | Status: `DONE`
-
-## Phase 11 — Public Demo Deployment
-
-- [x] `TASK-11.1` Configure SPA routing rewrite and `/models/*` caching in `vercel.json`. | Priority: P0 | Status: `DONE`
-- [x] `TASK-11.2` Create `docs/launch/DEMO_LAUNCH_CHECKLIST.md` with build settings & asset credits. | Priority: P0 | Status: `DONE`
-- [ ] `TASK-11.3` Verify live public Vercel URL, demo laptop, and real mobile device. | Priority: P0 | Status: `NOT_TESTED` (Requires Vercel account deployment & physical devices)
-
-## Upcoming Phases
-- **Phase 12–18:** Hardware, Android BLE, Firebase, SMS/WhatsApp, and 112 escalation (`BLOCKED` pending physical hardware specs & provider credentials)
-- **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)
+## Phase 19 — Full Simulation Integration and Launch
+- [ ] `TASK-19.1` End-to-end scenario verification, unit/Playwright tests, responsive/accessibility QA, and public demo launch. | Priority: P0 | Status: `NOT_STARTED`

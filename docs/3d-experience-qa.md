@@ -46,3 +46,6 @@
 2. Verify zero console/WebGL errors and confirm `carelink-shell.bin` is fetched once in the Network tab.
 3. Test all 7 responsive viewports (`1440×900` down to `360×800`) and mobile touch orbit/tap/slider interactions.
 4. Test `prefers-reduced-motion: reduce` in DevTools Rendering tab.
+
+## 5. Hardware Integration Scope
+- **Physical ESP32 / BLE / Sensor Integration:** `NOT APPLICABLE — SIMULATION-ONLY SCOPE` (superseded by virtual device simulation in Phases 12–19).

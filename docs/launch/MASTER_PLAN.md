@@ -1,25 +1,23 @@
-# MediSync CareLink — Master Development Plan
+# MediSync CareLink — Master Development Plan (Simulation-First)
 
 ## 1. Project Vision
-MediSync CareLink is an accessible wearable safety companion for older adults, combining a 3D product showcase, trilingual voice-first interaction (English, Bengali, Hindi), and a consent-led caregiver alert architecture.
+MediSync CareLink is a **simulation-first healthcare monitoring and care-coordination platform** designed around older adults. A virtual CareLink wearable generates synthetic vital readings and events and feeds three coordinated, role-based dashboards (**Patient**, **Caregiver**, and **Doctor**) backed by persistent local storage, deterministic/optional AI-assisted insights, and clinician-managed sample prescriptions.
 
-## 2. Roadmap Overview (18 Major Phases)
+> **Simulation & Safety Boundary:** All vitals, laboratory results, prescriptions, alerts, and notifications in this platform are **synthetic demonstration data**. No physical wearable, real patient, real clinical diagnosis, or real emergency dispatch is involved.
 
-- **PHASE 1 — DEMO INTEGRITY AND SAFETY**: Make every prototype claim, sample vital, weight target, and trust statement honest and clearly labelled.
-- **PHASE 2 — TRILINGUAL SPEECH RELIABILITY**: Shared `useSpeech` hook, voice registry, `voiceschanged` handling, cancellation, and honest missing-voice notices.
-- **PHASE 3 — COMPLETE MULTILINGUAL INTERFACE**: Shared `LanguageContext`, full EN/BN/HI UI translation, `document.documentElement.lang`, and script typography polish.
-- **PHASE 4 — CARECONSOLE LIVE DEMONSTRATION**: Rolling SVG vitals trace, countdown ring, caregiver acknowledgement state, and functional event-log updates.
-- **PHASE 5 — INTERACTIVE CARE JOURNEY AND VISUAL MOTION**: Step icons, progress connector, optional autoplay, and reduced-motion-safe reveals.
-- **PHASE 6 — ADVANCED THREE.JS CAMERA AND TRANSITIONS**: Unified retargetable camera controller and interruptible stage transitions.
-- **PHASE 7 — THREE.JS ASSET OPTIMISATION**: Polygon/texture audit, Draco/Meshopt evaluation, idle preloading, and caching headers.
-- **PHASE 8 — MOBILE AND RESPONSIVE PERFORMANCE**: Touch-action tuning, adaptive DPR, and 1440px–360px browser verification.
-- **PHASE 9 — ACCESSIBILITY AND DESIGN SYSTEM**: Design tokens, WCAG 2.2 AA contrast/target-size review, keyboard navigation, and ARIA audit.
-- **PHASE 10 — AUTOMATED TESTING AND RELIABILITY**: Vitest unit tests, Playwright E2E happy path, `ErrorBoundary`, WebGL fallback, and GitHub Actions CI.
-- **PHASE 11 — PUBLIC DEMO DEPLOYMENT**: Production hosting, asset caching headers, slow-network testing, and launch checklist.
-- **PHASE 12 — REAL PRODUCT ARCHITECTURE AND HARDWARE SPECIFICATION**: Exact ESP32/MAX30102/MPU6050/OLED/buzzer/SOS specs, BLE GATT protocol, and threat model.
-- **PHASE 13 — ESP32 FIRMWARE**: Prototype firmware, signal-quality checks, and hardware testing.
-- **PHASE 14 — ANDROID BLE COMPANION**: Native Kotlin/Flutter BLE companion app.
-- **PHASE 15 — MEDISYNC BACKEND AND FIREBASE**: Auth, Firestore schema, role-based security rules, and consent records.
-- **PHASE 16 — SMS, WHATSAPP AND ACKNOWLEDGEMENT**: Official SMS & WhatsApp Business API integration with delivery/ack tracking.
-- **PHASE 17 — SIGNAL QUALITY, HISTORY AND VOICE INTERACTION**: Signal-quality states, persistent history, doctor review, and voice commands.
-- **PHASE 18 — EMERGENCY WORKFLOW AND WIDER ROLLOUT**: Consent-led 112 escalation policy, ABDM sandbox research, offline kiosk sync, and security review.
+## 2. Completed Foundation (Phases 1–11)
+- **PHASES 1–11 (DONE):** Demo integrity & safety labels, trilingual speech (`useSpeech`), `LanguageContext`, `CareConsole` live demo, interactive 8-step care journey, damped Three.js camera transitions, idle GLB preloading & caching, mobile `touch-action` & `OrbitControls` tuning, accessibility (`Escape`-to-clear, 40px touch targets), `ErrorBoundary` + GitHub Actions CI, and Vercel SPA/caching config.
+
+## 3. Simulation-First Roadmap (Phases 12–19)
+
+- **PHASE 12 — SIMULATION-FIRST SYSTEM ARCHITECTURE**: Virtual wearable architecture, typed patient/vital/lab/event/prescription/role schemas, data provenance (`virtual_wearable` vs `simulated_lab`), local-first persistence, AI service contract, and privacy/consent boundaries.
+- **PHASE 13 — VIRTUAL CARELINK DEVICE AND SIMULATION ENGINE**: Controllable virtual device service, deterministic scenario engine (normal, elevated HR, low SpO2, suspected fall, manual SOS, missed medication, high-glucose lab), start/pause/reset/speed controls, and simulated time progression.
+- **PHASE 14 — SHARED PATIENT DATA AND PERSISTENCE**: Typed repositories (`Patient`, `VitalReading`, `LaboratoryResult`, `HealthEvent`, `Prescription`, `MedicationSchedule`, `Alert`), IndexedDB/local persistence, sample seed datasets, reset/reseed, and optional future backend adapter.
+- **PHASE 15 — MULTI-ROLE HEALTHCARE DASHBOARDS**: Demo role selector (explicitly labelled as demo switching, not production auth) and coordinated **Patient**, **Caregiver**, and **Doctor** dashboards sharing one underlying data store.
+- **PHASE 16 — AI-ASSISTED HEALTH INTELLIGENCE**: `AIInsightsService` summarising trends, history, lab explanations, and adherence with source citations and cautious uncertainty language. **AI must never diagnose, choose medicines, or invent dosages.**
+- **PHASE 17 — PRESCRIPTIONS, MEDICATION SCHEDULES AND REMINDERS**: Doctor-authored & approved sample prescriptions, patient daily reminder timeline (`taken` / `missed` / `snoozed`), caregiver adherence view, and AI explanation of approved instructions.
+- **PHASE 18 — ALERTS, CARE COORDINATION AND EMERGENCY SIMULATION**: Unified alert lifecycle, caregiver acknowledgement with identity/timestamp, doctor escalation view, and `DEMONSTRATION ONLY` SMS/WhatsApp/112 workflow indicators.
+- **PHASE 19 — FULL SIMULATION INTEGRATION AND LAUNCH**: End-to-end scenario verification, unit & Playwright E2E tests, responsive/accessibility/WebGL-fallback QA, documentation, and public demo deployment.
+
+## 4. Explicit Scope Exclusions (`OUT_OF_SCOPE`)
+- Physical ESP32 firmware, GPIO pinouts, real MAX30102/MPU6050/OLED/buzzer/SOS wiring, hardware procurement, BLE GATT pairing, native Android BLE bridge, real blood/glucose testing, real SMS/WhatsApp/112 dispatch, and autonomous AI prescribing.

@@ -77,3 +77,9 @@
 - **Files Created:** `docs/launch/DEMO_LAUNCH_CHECKLIST.md`
 - **Files Modified:** `vercel.json`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); live public URL & real-device checks (`NOT_TESTED`).
+
+## Roadmap Migration — Simulation-First Healthcare Platform
+- **Date:** 2026-12-06
+- **Scope Change:** Retired physical ESP32/BLE/Android/hardware procurement phases (`OUT_OF_SCOPE` / `SUPERSEDED`) and replaced Phases 12–18 with the simulation-first roadmap (**Phases 12–19**).
+- **Safety Boundaries:** Virtual wearable readings (`virtual_wearable`) and synthetic lab results (`simulated_lab`) are strictly separated; AI insights must never diagnose, choose medicines, or invent dosages.
+- **Next Task:** `TASK-12.1` (Phase 12 — Simulation-First System Architecture).
