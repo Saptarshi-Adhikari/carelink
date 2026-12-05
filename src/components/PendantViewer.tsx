@@ -636,13 +636,19 @@ export default function PendantViewer() {
             <span className="part-count">{String(parts.length).padStart(2, "0")} PARTS</span>
           </div>
           <div className="part-list" role="listbox" aria-label="Select a pendant component">
-            {parts.map((part) => (
-              <button className={`part-row ${selectedId === part.id ? "is-active" : ""}`} key={part.id} onClick={() => handleSelect(part.id)} role="option" aria-selected={selectedId === part.id}>
-                <span className="part-swatch" style={{ "--part-color": part.color } as CSSProperties} />
-                <span className="part-row-copy"><strong>{part.name}</strong><small>{part.group === "outside" ? "On the outside" : "Inside the housing"}</small></span>
-                <span className="part-chevron">↗</span>
-              </button>
-            ))}
+            {parts.map((part) => {
+              const isSensorGroup = part.id === "esp32" || part.id === "max";
+              const isSelected =
+                selectedId === part.id ||
+                (isSensorGroup && (selectedId === "esp32" || selectedId === "max"));
+              return (
+                <button className={`part-row ${isSelected ? "is-active" : ""}`} key={part.id} onClick={() => handleSelect(part.id)} role="option" aria-selected={isSelected}>
+                  <span className="part-swatch" style={{ "--part-color": part.color } as CSSProperties} />
+                  <span className="part-row-copy"><strong>{part.name}</strong><small>{part.group === "outside" ? "On the outside" : "Inside the housing"}</small></span>
+                  <span className="part-chevron">↗</span>
+                </button>
+              );
+            })}
           </div>
           <div className="part-detail" aria-live="polite">
             <div className="detail-accent" style={{ "--part-color": selectedPart?.color ?? "#df6657" } as CSSProperties} />

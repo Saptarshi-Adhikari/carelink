@@ -126,12 +126,12 @@ export const WEARABLE_CONFIG: WearableConfig = {
   },
   rope: {
     particleCount: 36,
-    radius: 0.011,
+    radius: 0.0095,
     damping: 0.92,
     iterations: 6,
     bendingStiffness: 0.25,
     gravity: -1.6,
-    clearance: 0.016,
+    clearance: 0.011,
     leftAttachmentOffset: [-0.022, 0.145, 0.01],
     rightAttachmentOffset: [0.022, 0.145, 0.01],
     guides: {

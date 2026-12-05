@@ -17,8 +17,8 @@ export interface NecklaceStrapProps {
   visible?: boolean;
 }
 
-const TUBULAR_SEGMENTS = 128;
-const RADIAL_SEGMENTS = 12;
+const TUBULAR_SEGMENTS = 160;
+const RADIAL_SEGMENTS = 16;
 
 function updateTubePositions(
   geometry: THREE.BufferGeometry,

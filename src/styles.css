@@ -1194,3 +1194,20 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
   background: #ffffff;
   font-size: 0.82rem;
 }
+
+/* Pre-Phase 21 — Reduced floating plus (+) hotspot size */
+.model-hotspot {
+  width: 20px;
+  height: 20px;
+}
+
+.model-hotspot > span {
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .model-hotspot {
+    width: 18px;
+    height: 18px;
+  }
+}
