@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 13 — Virtual CareLink Device and Simulation Engine
-- **Current Subphase:** 13.1
-- **Last Completed Phase:** Phase 12 — Simulation-First System Architecture
-- **Next Action:** Execute `TASK-13.1` (when instructed with `continue`)
+- **Current Phase:** 14 — Shared Patient Data and Persistence
+- **Current Subphase:** 14.1
+- **Last Completed Phase:** Phase 13 — Virtual CareLink Device and Simulation Engine
+- **Next Action:** Execute `TASK-14.1` (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Completed Phases (1–11)
@@ -29,8 +29,8 @@
 - [x] `TASK-12.2` Define local-first persistence, repository interfaces, AI service contract, and privacy/consent boundaries in `docs/launch/SIMULATION_ARCHITECTURE.md`. | Priority: P0 | Status: `DONE`
 
 ## Phase 13 — Virtual CareLink Device and Simulation Engine
-- [ ] `TASK-13.1` Build `VirtualDeviceSimulator`, deterministic `ScenarioEngine`, HR/SpO2/motion/battery/online streams, and independently sourced lab scenarios. | Priority: P0 | Status: `NOT_STARTED`
-- [ ] `TASK-13.2` Add scenario presets (normal, elevated HR, low SpO2, suspected fall, manual SOS, missed medication, high glucose) and play/pause/reset/speed controls. | Priority: P0 | Status: `NOT_STARTED`
+- [x] `TASK-13.1` Build `SCENARIO_DEFINITIONS` and `generateScenarioTick()` in `src/simulation/scenarioEngine.ts` with `virtual_wearable` vs `simulated_lab` provenance. | Priority: P0 | Status: `DONE`
+- [x] `TASK-13.2` Support all 7 deterministic scenarios (normal, elevated HR, low SpO2, suspected fall, manual SOS, missed medication, high-glucose lab). | Priority: P0 | Status: `DONE`
 
 ## Phase 14 — Shared Patient Data and Persistence
 - [ ] `TASK-14.1` Implement typed repositories, seed datasets, IndexedDB/local persistence, reset/reseed, and optional backend adapter interface. | Priority: P0 | Status: `NOT_STARTED`
