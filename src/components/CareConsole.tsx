@@ -107,8 +107,8 @@ export default function CareConsole() {
           <div className="pane-head"><span className="pane-index">02</span><h3>Caregiver</h3><span className={`status-badge ${status === "help" ? "status-urgent" : ""}`}><span /> {status === "online" ? "Online" : status === "suspected" ? "Check-in" : "Needs help"}</span></div>
           <div className="caregiver-card"><div className="avatar">RD</div><div><strong>Radha Das</strong><span>72 years · Care profile</span></div><span className="profile-tag">JV—1043</span></div>
           <div className="vitals-grid" aria-label="Illustrative sample vital readings">
-            <div className="vital-card"><div className="vital-icon heart-icon"><HeartPulse size={17} /></div><strong>{heartRate}</strong><span>bpm <i>Heart rate</i></span><div className="vital-spark spark-heart"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div></div>
-            <div className="vital-card"><div className="vital-icon oxygen-icon"><Wind size={17} /></div><strong>{spo2}<small>%</small></strong><span>SpO₂ <i>Estimate</i></span><div className="vital-spark spark-oxygen"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div></div>
+            <div className="vital-card"><div className="vital-icon heart-icon"><HeartPulse size={17} /></div><strong>{heartRate}</strong><span>bpm <i>Sample</i></span><div className="vital-spark spark-heart"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div></div>
+            <div className="vital-card"><div className="vital-icon oxygen-icon"><Wind size={17} /></div><strong>{spo2}<small>%</small></strong><span>SpO₂ <i>Sample estimate</i></span><div className="vital-spark spark-oxygen"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div></div>
           </div>
           <div className="dose-row"><span><Sparkles size={14} /> Weekly medication reminders</span><strong>80%</strong><div className="dose-track"><span /></div></div>
           <div className="event-list">

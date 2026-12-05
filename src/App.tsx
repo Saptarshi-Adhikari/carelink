@@ -128,14 +128,14 @@ function Hero() {
           <div className="hero-model-canvas" aria-hidden="true"><Suspense fallback={null}><HeroPendantModel onReady={markHeroModelReady} /></Suspense></div>
           <div className="hero-pendant">
             <div className="pendant-screw screw-one" /><div className="pendant-screw screw-two" />
-            <div className="pendant-display"><span>CARELINK</span><div className="display-pulse"><HeartPulse size={23} /></div><b>72 <small>bpm</small></b><i>Tap to check in</i></div>
+            <div className="pendant-display"><span>CARELINK</span><div className="display-pulse"><HeartPulse size={23} /></div><b>72 <small>bpm · sample</small></b><i>Tap to check in</i></div>
             <div className="pendant-button-ring"><div className="pendant-button"><span>HELP</span></div></div>
             <div className="pendant-speaker"><i /><i /><i /><i /><i /></div>
             <div className="pendant-brandmark">m</div>
           </div>
           <div className="art-caption art-caption-top"><span className="caption-cross"><Accessibility size={15} /></span><span>VOICE FIRST<br /><strong>Made to be simple.</strong></span></div>
           <div className="art-caption art-caption-bottom"><span className="caption-pulse"><Activity size={15} /></span><span>MANUAL SOS<br /><strong>Always within reach.</strong></span></div>
-          <div className="art-metric"><strong>55<span>g</span></strong><small>LIGHTWEIGHT<br />BY DESIGN</small></div>
+          <div className="art-metric"><strong>~55<span>g</span></strong><small>TARGET WEIGHT<br />INDICATIVE</small></div>
           <div className="art-base-line" />
         </motion.div>
       </div>
@@ -239,7 +239,7 @@ function PlatformSection() {
 
 function TrustSection() {
   const commitments = [
-    { icon: <ShieldCheck size={20} />, title: "Your care. Your say.", text: "Patient consent controls who can see what, with each access request recorded in an audit log." },
+    { icon: <ShieldCheck size={20} />, title: "Your care. Your say.", text: "Patient consent is designed to control who can see what, with each access request planned to be recorded in an audit log." },
     { icon: <LockKeyhole size={20} />, title: "Private by design.", text: "A public QR code would carry no medical details—only a short-lived, revocable token." },
     { icon: <Accessibility size={20} />, title: "Made for real life.", text: "Large, high-contrast text, one tactile button, and voice-led support across languages." },
     { icon: <HeartPulse size={20} />, title: "Care, not diagnosis.", text: "Sensors are prototype-level. AI can explain a record; it cannot diagnose or replace a clinician." },
