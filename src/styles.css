@@ -987,3 +987,19 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
 .viewer-stage canvas {
   touch-action: none;
 }
+
+/* Phase 9 — Accessibility & touch targets */
+.control-pill,
+.ack-btn,
+.care-autoplay-btn {
+  min-height: 40px;
+}
+
+.control-pill:focus-visible,
+.ack-btn:focus-visible,
+.care-autoplay-btn:focus-visible,
+.view-buttons button:focus-visible,
+.part-row:focus-visible {
+  outline: 2px solid #3c8872;
+  outline-offset: 2px;
+}

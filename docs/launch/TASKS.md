@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 9 — Accessibility and Design System
-- **Current Subphase:** 9.1
-- **Last Completed Phase:** Phase 8 — Mobile and Responsive Performance
-- **Next Action:** Execute Phase 9 (when instructed with `continue`)
+- **Current Phase:** 10 — Automated Testing and Reliability
+- **Current Subphase:** 10.1
+- **Last Completed Phase:** Phase 9 — Accessibility and Design System
+- **Next Action:** Execute Phase 10 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -71,6 +71,11 @@
 - [x] `TASK-8.1` Disable unwanted camera panning (`enablePan={false}`) and clamp polar angle (`0.12π–0.88π`) in `OrbitControls`. | Priority: P0 | Status: `DONE`
 - [x] `TASK-8.2` Set `touch-action: none` on `.viewer-stage canvas` to prevent page-scroll conflicts during 3D gestures. | Priority: P0 | Status: `DONE`
 
+## Phase 9 — Accessibility and Design System
+
+- [x] `TASK-9.1` Add `Escape`-to-clear selection in `PendantViewer.tsx`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-9.2` Enforce `min-height: 40px` touch targets and `focus-visible` outlines on interactive controls. | Priority: P0 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 9:** Accessibility and Design System (`NOT_STARTED`)
+- **Phase 10:** Automated Testing and Reliability (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

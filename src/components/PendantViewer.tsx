@@ -456,6 +456,16 @@ export default function PendantViewer() {
     }
   }, [enterDeviceStage, enterPartsStage, enterWearableStage, exitPartsStage, isTransitioning, stage]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selectedId) {
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedId]);
+
   const goToView = (next: Viewpoint) => {
     if (isTransitioning) return;
     setView(next);
