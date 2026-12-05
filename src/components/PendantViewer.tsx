@@ -1,24 +1,21 @@
-import { Canvas, ThreeEvent, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, ThreeEvent, useLoader, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume2 } from "lucide-react";
 import * as THREE from "three";
-import { parts, type PendantPart } from "../data";
+import { parts } from "../data";
 import WearableRig from "./wearable/WearableRig";
 import ExperienceTransition, { type TransitionDirection } from "./wearable/ExperienceTransition";
 import PartsTransition, { type PartsTransitionDirection } from "./wearable/PartsTransition";
+import GLBPart from "./wearable/GLBPart";
+import { PART_ASSET_REGISTRY } from "./wearable/partAssetRegistry";
 import { WEARABLE_CONFIG } from "./wearable/wearableConfig";
 
 type ExperienceStage = "wearable" | "device" | "parts";
 type Viewpoint = "front" | "side" | "back" | "top";
-type LibraryPart = { c: number[]; p: number[]; i: number[] };
-type LibraryModel = { size: number[]; parts: LibraryPart[] };
-type PartLibrary = Record<string, LibraryModel>;
-
 const shellBinary = "/models/carelink-shell.bin";
 const shellTexture = "/models/carelink-texture.jpg";
-const partLibrary = "/models/carelink-parts.json";
 const vertices = 206179;
 const indices = 1030314;
 
@@ -146,171 +143,41 @@ function FallbackPendant({ onSelect }: { onSelect: (id: string) => void }) {
   );
 }
 
-function ShellGhost({ onSelect }: { onSelect: (id: string) => void }) {
-  const { geometry, failed } = usePendantGeometry();
-  const texture = useLoader(THREE.TextureLoader, shellTexture);
-  const { gl } = useThree();
-  useEffect(() => {
-    texture.flipY = false;
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = gl.capabilities.getMaxAnisotropy();
-    texture.needsUpdate = true;
-  }, [gl, texture]);
 
-  if (!geometry) return failed ? null : null;
-  return (
-    <mesh geometry={geometry} onClick={(event) => { event.stopPropagation(); onSelect("loop"); }}>
-      <meshStandardMaterial map={texture} roughness={0.62} metalness={0.02} transparent opacity={0.2} depthWrite={false} side={THREE.DoubleSide} />
-    </mesh>
-  );
-}
-
-function LibraryShapes({ model, color, highlight }: { model: LibraryModel; color: string; highlight: boolean }) {
-  const geometries = useMemo(
-    () => model.parts.map((part) => {
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(part.p, 3));
-      geometry.setIndex(part.i);
-      geometry.computeVertexNormals();
-      return geometry;
-    }),
-    [model],
-  );
-
-  useEffect(() => () => geometries.forEach((geometry) => geometry.dispose()), [geometries]);
-
-  return (
-    <group>
-      {model.parts.map((part, index) => {
-        const base = new THREE.Color(part.c[0] ?? 0.8, part.c[1] ?? 0.8, part.c[2] ?? 0.8).convertSRGBToLinear();
-        const partColor = highlight ? new THREE.Color("#fff0cf") : base;
-        return (
-          <mesh key={`${index}-${part.p.length}`} geometry={geometries[index]} castShadow receiveShadow>
-            <meshStandardMaterial color={partColor} roughness={0.55} metalness={0.16} side={THREE.DoubleSide} />
-          </mesh>
-        );
-      })}
-      <mesh scale={1.02}>
-        <sphereGeometry args={[0.06, 12, 12]} />
-        <meshBasicMaterial color={color} transparent opacity={0.6} />
-      </mesh>
-    </group>
-  );
-}
-
-const layout: Record<string, { position: [number, number, number]; spread: number }> = {
-  sos: { position: [0, -0.45, 0.17], spread: 1.35 },
-  oled: { position: [0, 0.2, 0.1], spread: 0.75 },
-  esp32: { position: [0, 0.12, 0.05], spread: 0.4 },
-  max: { position: [0, -0.22, 0], spread: 0.1 },
-  mpu: { position: [0.3, 0.5, 0], spread: 0.1 },
-  speaker: { position: [-0.33, 0.55, -0.06], spread: -0.2 },
-  battery: { position: [0, -0.05, -0.14], spread: -0.55 },
-  usbc: { position: [0, -0.93, -0.28], spread: -1.0 },
-};
-
-function PartStandIn({ part, position, selected }: { part: PendantPart; position: [number, number, number]; selected: boolean }) {
-  if (part.id === "speaker") {
-    return <mesh position={position} rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow><cylinderGeometry args={[0.13, 0.13, 0.06, 32]} /><meshStandardMaterial color={selected ? "#fff0cf" : part.color} metalness={0.22} roughness={0.5} /></mesh>;
-  }
-  return (
-    <RoundedBox position={position} args={part.id === "sos" ? [0.42, 0.16, 0.12] : [part.id === "battery" ? 0.8 : 0.58, part.id === "battery" ? 0.58 : 0.34, 0.1]} radius={part.id === "sos" ? 0.08 : 0.045} smoothness={3} castShadow receiveShadow>
-      <meshStandardMaterial color={selected ? "#fff0cf" : part.color} roughness={0.48} metalness={part.id === "battery" ? 0.08 : 0.2} />
-    </RoundedBox>
-  );
-}
-
-function AnimatedPartGroup({
-  index,
-  targetPosition,
-  partsProgressRef,
-  onClick,
-  children,
-}: {
-  index: number;
-  targetPosition: [number, number, number];
-  partsProgressRef: RefObject<number>;
-  onClick: (event: ThreeEvent<MouseEvent>) => void;
-  children: React.ReactNode;
-}) {
-  const groupRef = useRef<THREE.Group | null>(null);
-
-  useFrame(() => {
-    const group = groupRef.current;
-    if (!group) return;
-    const raw = partsProgressRef.current;
-    const stagger = Math.min(0.28, index * 0.035);
-    const localT = THREE.MathUtils.clamp((raw - stagger) / (1 - stagger), 0, 1);
-    const eased = localT * localT * (3 - 2 * localT);
-    group.position.set(
-      targetPosition[0] * eased,
-      targetPosition[1] * eased,
-      targetPosition[2] * eased,
-    );
-    group.scale.setScalar(0.7 + 0.3 * eased);
-  });
-
-  return (
-    <group
-      ref={groupRef}
-      onClick={onClick}
-      onPointerOver={() => { document.body.style.cursor = "pointer"; }}
-      onPointerOut={() => { document.body.style.cursor = ""; }}
-    >
-      {children}
-    </group>
-  );
-}
 
 function ExplodedParts({
   spread,
   selected,
-  library,
   partsProgressRef,
   onSelect,
 }: {
   spread: number;
   selected: string | null;
-  library: PartLibrary | null;
   partsProgressRef: RefObject<number>;
   onSelect: (id: string) => void;
 }) {
   return (
-    <group>
-      <ShellGhost onSelect={onSelect} />
-      {parts.filter((part) => part.id !== "loop").map((part, index) => {
-        const item = layout[part.id];
-        const position: [number, number, number] = [item.position[0], item.position[1], item.position[2] + item.spread * spread];
-        const handleClick = (event: ThreeEvent<MouseEvent>) => {
-          event.stopPropagation();
-          onSelect(part.id);
-        };
-        const model = library?.[part.id];
-        const fit: Record<string, number> = { esp32: 0.85, oled: 0.8, speaker: 0.3, mpu: 0.24 };
-        const scale = model ? (fit[part.id] ?? 0.7) / Math.max(model.size[0] || 1, model.size[1] || 1) : 1;
-
-        return (
-          <AnimatedPartGroup
-            key={part.id}
+    <Suspense
+      fallback={
+        <Html center>
+          <div className="model-loading" role="status"><span className="loader-ring" />Loading hardware models</div>
+        </Html>
+      }
+    >
+      <group>
+        {PART_ASSET_REGISTRY.map((asset, index) => (
+          <GLBPart
+            key={asset.id}
+            asset={asset}
             index={index}
-            targetPosition={position}
+            spread={spread}
+            selected={selected !== null && asset.selectionIds.includes(selected)}
             partsProgressRef={partsProgressRef}
-            onClick={handleClick}
-          >
-            {model ? (
-              <group scale={scale}>
-                <LibraryShapes model={model} color={part.color} highlight={selected === part.id} />
-              </group>
-            ) : part.id === "usbc" ? (
-              <mesh castShadow receiveShadow><boxGeometry args={[0.2, 0.06, 0.1]} /><meshStandardMaterial color={part.color} metalness={0.5} roughness={0.35} /></mesh>
-            ) : (
-              <PartStandIn part={part} position={[0, 0, 0]} selected={selected === part.id} />
-            )}
-            <mesh position={[0, 0, 0]} visible={false}><sphereGeometry args={[0.42, 12, 12]} /><meshBasicMaterial transparent opacity={0} /></mesh>
-          </AnimatedPartGroup>
-        );
-      })}
-    </group>
+            onSelect={onSelect}
+          />
+        ))}
+      </group>
+    </Suspense>
   );
 }
 
@@ -398,7 +265,6 @@ export default function PendantViewer() {
   const [wireframe, setWireframe] = useState(false);
   const [spread, setSpread] = useState(0.72);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [library, setLibrary] = useState<PartLibrary | null>(null);
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -431,18 +297,6 @@ export default function PendantViewer() {
   }, [stage, transitionDirection]);
   const selectedPart = parts.find((part) => part.id === selectedId) ?? null;
   const onModelStatus = useCallback((ready: boolean, failed: boolean) => { setModelReady(ready); setModelFailed(failed); }, []);
-
-  useEffect(() => {
-    let alive = true;
-    void fetch(partLibrary)
-      .then((response) => {
-        if (!response.ok) throw new Error("Part library unavailable");
-        return response.json() as Promise<PartLibrary>;
-      })
-      .then((value) => { if (alive) setLibrary(value); })
-      .catch(() => { if (alive) setLibrary(null); });
-    return () => { alive = false; };
-  }, []);
 
   const enterDeviceStage = useCallback(() => {
     if (isTransitioning || stage === "device") return;
@@ -621,7 +475,7 @@ export default function PendantViewer() {
                     <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
                   </WearableRig>
                 ) : (
-                  <ExplodedParts spread={spread} selected={selectedId} library={library} partsProgressRef={partsProgressRef} onSelect={handleSelect} />
+                  <ExplodedParts spread={spread} selected={selectedId} partsProgressRef={partsProgressRef} onSelect={handleSelect} />
                 )}
               </Suspense>
               {stage === "device" && !isTransitioning && <HotspotLayer onSelect={handleSelect} selectedId={selectedId} />}
