@@ -859,3 +859,77 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
   line-height: 1.4;
   color: #5b6d6b;
 }
+
+/* Phase 4 — CareConsole live demonstration */
+.countdown-ring {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: #f2eee4;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.countdown-ring.is-urgent {
+  color: #ff9c8f;
+}
+
+.vital-trace {
+  width: 100%;
+  height: 24px;
+  margin-top: 8px;
+  display: block;
+}
+
+.ack-bar {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(54, 111, 104, 0.08);
+  border: 1px solid rgba(54, 111, 104, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ack-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: #17383a;
+  color: #fbfaf5;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ack-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #17383a;
+}
+
+.demo-channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  color: #466161;
+}
+
+.demo-channels small {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(23, 56, 58, 0.08);
+  font-size: 0.68rem;
+  font-weight: 600;
+}

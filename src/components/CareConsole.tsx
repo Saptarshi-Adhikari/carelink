@@ -22,15 +22,29 @@ export default function CareConsole() {
   const [heartRate, setHeartRate] = useState(72);
   const [spo2, setSpo2] = useState(98);
   const [alertMessage, setAlertMessage] = useState("None");
+  const [acknowledgedBy, setAcknowledgedBy] = useState<string | null>(null);
+  const [hrHistory, setHrHistory] = useState<number[]>([70, 72, 71, 73, 72, 74, 72]);
+  const [spo2History, setSpo2History] = useState<number[]>([98, 98, 97, 98, 98, 99, 98]);
   const [events, setEvents] = useState<EventItem[]>(seedEvents);
 
   const raiseAlert = useCallback((reason: string) => {
     const time = timeNow();
     setStatus("help");
+    setAcknowledgedBy(null);
     setAlertMessage(`${reason} · ${time}`);
     setHeartRate(108);
     setSpo2(95);
-    setEvents([{ title: reason, when: `${time} · help requested`, urgent: true }, ...seedEvents]);
+    setHrHistory((prev) => [...prev.slice(-6), 108]);
+    setSpo2History((prev) => [...prev.slice(-6), 95]);
+    setEvents((prev) => [{ title: reason, when: `${time} · demo alert`, urgent: true }, ...prev.slice(0, 5)]);
+  }, []);
+
+  const acknowledgeAlert = useCallback(() => {
+    const time = timeNow();
+    const caregiver = "Meera Das (Demo Caregiver)";
+    setAcknowledgedBy(`${caregiver} · ${time}`);
+    setAlertMessage(`Acknowledged by ${caregiver} · ${time}`);
+    setEvents((prev) => [{ title: `Acknowledged · ${caregiver}`, when: `${time} · demo ack`, urgent: false }, ...prev.slice(0, 5)]);
   }, []);
 
   const reset = useCallback(() => {
@@ -38,7 +52,10 @@ export default function CareConsole() {
     setCountdown(5);
     setHeartRate(72);
     setSpo2(98);
+    setAcknowledgedBy(null);
     setAlertMessage("None");
+    setHrHistory([70, 72, 71, 73, 72, 74, 72]);
+    setSpo2History([98, 98, 97, 98, 98, 99, 98]);
     setEvents(seedEvents);
   }, []);
 
@@ -56,17 +73,23 @@ export default function CareConsole() {
     if (status === "suspected") return;
     setStatus("suspected");
     setCountdown(5);
+    setAcknowledgedBy(null);
     setHeartRate(96);
     setSpo2(96);
+    setHrHistory((prev) => [...prev.slice(-6), 96]);
+    setSpo2History((prev) => [...prev.slice(-6), 96]);
   };
 
   const confirmSafe = () => {
     setStatus("online");
     setCountdown(5);
+    setAcknowledgedBy(null);
     setHeartRate(78);
     setSpo2(97);
+    setHrHistory((prev) => [...prev.slice(-6), 78]);
+    setSpo2History((prev) => [...prev.slice(-6), 97]);
     setAlertMessage("Resolved · confirmed safe");
-    setEvents([{ title: "Suspected fall", when: `${timeNow()} · confirmed safe`, urgent: false }, ...seedEvents]);
+    setEvents((prev) => [{ title: "Suspected fall", when: `${timeNow()} · confirmed safe`, urgent: false }, ...prev.slice(0, 5)]);
   };
 
   const topPrompt = status === "suspected" ? `${fallPrompt[language]} (${countdown})` : status === "help" ? "Help is on the way." : idlePrompt[language];
@@ -92,6 +115,15 @@ export default function CareConsole() {
           <div className={`device-screen ${status === "help" ? "screen-alert" : ""}`} aria-live="polite">
             <div className="screen-top"><span><span className="screen-dot" /> CARELINK</span><span><Activity size={14} /> CONNECTED</span></div>
             <p className="screen-prompt">{topPrompt}</p>
+            {status === "suspected" && (
+              <div className={`countdown-ring ${countdown <= 2 ? "is-urgent" : ""}`} aria-label={`Response countdown ${countdown} seconds`}>
+                <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="3" />
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - countdown / 5)} strokeLinecap="round" transform="rotate(-90 18 18)" />
+                </svg>
+                <span>{countdown}s</span>
+              </div>
+            )}
             <div className="device-buttons">
               {status === "suspected" ? <>
                 <button className="safe-button" onClick={confirmSafe}><Check size={18} /> {okLabel[language]}</button>
@@ -107,9 +139,37 @@ export default function CareConsole() {
           <div className="pane-head"><span className="pane-index">02</span><h3>Caregiver</h3><span className={`status-badge ${status === "help" ? "status-urgent" : ""}`}><span /> {status === "online" ? "Online" : status === "suspected" ? "Check-in" : "Needs help"}</span></div>
           <div className="caregiver-card"><div className="avatar">RD</div><div><strong>Radha Das</strong><span>72 years · Care profile</span></div><span className="profile-tag">JV—1043</span></div>
           <div className="vitals-grid" aria-label="Illustrative sample vital readings">
-            <div className="vital-card"><div className="vital-icon heart-icon"><HeartPulse size={17} /></div><strong>{heartRate}</strong><span>bpm <i>Sample</i></span><div className="vital-spark spark-heart"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div></div>
-            <div className="vital-card"><div className="vital-icon oxygen-icon"><Wind size={17} /></div><strong>{spo2}<small>%</small></strong><span>SpO₂ <i>Sample estimate</i></span><div className="vital-spark spark-oxygen"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div></div>
+            <div className="vital-card">
+              <div className="vital-icon heart-icon"><HeartPulse size={17} /></div>
+              <strong>{heartRate}</strong><span>bpm <i>Sample</i></span>
+              <svg className="vital-trace" viewBox="0 0 84 24" aria-hidden="true">
+                <polyline fill="none" stroke="#df6657" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={hrHistory.map((v, i) => `${i * 14},${22 - ((v - 60) / 55) * 18}`).join(" ")} />
+              </svg>
+            </div>
+            <div className="vital-card">
+              <div className="vital-icon oxygen-icon"><Wind size={17} /></div>
+              <strong>{spo2}<small>%</small></strong><span>SpO₂ <i>Sample estimate</i></span>
+              <svg className="vital-trace" viewBox="0 0 84 24" aria-hidden="true">
+                <polyline fill="none" stroke="#366f68" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={spo2History.map((v, i) => `${i * 14},${22 - ((v - 92) / 8) * 18}`).join(" ")} />
+              </svg>
+            </div>
           </div>
+          {status === "help" && (
+            <div className="ack-bar">
+              {acknowledgedBy ? (
+                <span className="ack-done"><Check size={14} /> {acknowledgedBy}</span>
+              ) : (
+                <button type="button" className="ack-btn" onClick={acknowledgeAlert}><Check size={14} /> Acknowledge alert (Demo)</button>
+              )}
+              <div className="demo-channels" aria-label="Simulated notification channels (demonstration only)">
+                <span>DEMONSTRATION ONLY:</span>
+                <small>Dashboard</small>
+                <small>SMS</small>
+                <small>WhatsApp</small>
+                <small>112 Consent Gate</small>
+              </div>
+            </div>
+          )}
           <div className="dose-row"><span><Sparkles size={14} /> Weekly medication reminders</span><strong>80%</strong><div className="dose-track"><span /></div></div>
           <div className="event-list">
             <div className="event-heading"><span>RECENT ACTIVITY</span><span>JUST NOW</span></div>

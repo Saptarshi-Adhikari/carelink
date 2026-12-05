@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 4 — CareConsole Live Demonstration
-- **Current Subphase:** 4.1
-- **Last Completed Phase:** Phase 3 — Complete Multilingual Interface
-- **Next Action:** Execute Phase 4 (when instructed with `continue`)
+- **Current Phase:** 5 — Interactive Care Journey and Visual Motion
+- **Current Subphase:** 5.1
+- **Last Completed Phase:** Phase 4 — CareConsole Live Demonstration
+- **Next Action:** Execute Phase 5 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -40,6 +40,14 @@
 - [x] `TASK-3.4` Connect `App.tsx` (`CareSection`) and `PendantViewer.tsx` stage labels to `useLanguage()`. | Priority: P0 | Status: `DONE`
 - [x] `TASK-3.5` Add locale-aware `formatTime()` helper (`en-IN` / `bn-IN` / `hi-IN`). | Priority: P1 | Status: `DONE`
 
+## Phase 4 — CareConsole Live Demonstration
+
+- [x] `TASK-4.1` Replace static sparkline bars with rolling SVG vitals trace (`hrHistory`, `spo2History`). | Priority: P0 | Status: `DONE`
+- [x] `TASK-4.2` Add visible response countdown ring with urgency styling. | Priority: P0 | Status: `DONE`
+- [x] `TASK-4.3` Add caregiver acknowledgement action (`acknowledgeAlert`) recording demo caregiver & timestamp. | Priority: P0 | Status: `DONE`
+- [x] `TASK-4.4` Add simulated notification channel indicators (`DEMONSTRATION ONLY`). | Priority: P0 | Status: `DONE`
+- [x] `TASK-4.5` Fix event-log state updates using functional updates to preserve history. | Priority: P0 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 4:** CareConsole Live Demonstration (`NOT_STARTED`)
+- **Phase 5:** Interactive Care Journey and Visual Motion (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)
