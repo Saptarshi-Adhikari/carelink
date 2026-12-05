@@ -53,6 +53,83 @@ const BUST_KEYPOINTS: ProfileKeypoint[] = [
   { y: 0.94, rx: 0.035, rzFront: 0.038, rzBack: 0.04, zOffset: -0.01 },
 ];
 
+const BUST_MIN_Y = BUST_KEYPOINTS[0].y;
+const BUST_MAX_Y = BUST_KEYPOINTS[BUST_KEYPOINTS.length - 1].y;
+
+export interface BustProfileSample {
+  rx: number;
+  rzFront: number;
+  rzBack: number;
+  zOffset: number;
+  chestContour: number;
+  jawContour: number;
+}
+
+/**
+ * Samples the exact mannequin cross-section at height `y` (in mannequin-local space)
+ * using linear interpolation over `BUST_KEYPOINTS`.
+ */
+export function getBustProfileAtHeight(y: number): BustProfileSample {
+  const clampedY = THREE.MathUtils.clamp(y, BUST_MIN_Y, BUST_MAX_Y);
+  let i = 0;
+  while (i < BUST_KEYPOINTS.length - 2 && BUST_KEYPOINTS[i + 1].y < clampedY) {
+    i += 1;
+  }
+  const a = BUST_KEYPOINTS[i];
+  const b = BUST_KEYPOINTS[i + 1];
+  const span = b.y - a.y || 1;
+  const t = THREE.MathUtils.clamp((clampedY - a.y) / span, 0, 1);
+
+  return {
+    rx: THREE.MathUtils.lerp(a.rx, b.rx, t),
+    rzFront: THREE.MathUtils.lerp(a.rzFront, b.rzFront, t),
+    rzBack: THREE.MathUtils.lerp(a.rzBack, b.rzBack, t),
+    zOffset: THREE.MathUtils.lerp(a.zOffset, b.zOffset, t),
+    chestContour: THREE.MathUtils.lerp(a.chestContour ?? 0, b.chestContour ?? 0, t),
+    jawContour: THREE.MathUtils.lerp(a.jawContour ?? 0, b.jawContour ?? 0, t),
+  };
+}
+
+/**
+ * Projects `point` (in mannequin-local space) outside the bust surface
+ * by at least `clearance` if it lies inside or too close to the mesh.
+ */
+export function projectPointOutsideBust(
+  point: THREE.Vector3,
+  clearance: number,
+  out: THREE.Vector3 = point,
+): THREE.Vector3 {
+  out.copy(point);
+  if (out.y < BUST_MIN_Y || out.y > BUST_MAX_Y) {
+    return out;
+  }
+
+  const profile = getBustProfileAtHeight(out.y);
+  const dx = out.x;
+  const dz = out.z - profile.zOffset;
+  const theta = Math.atan2(dz, dx);
+  const cos = Math.cos(theta);
+  const sin = Math.sin(theta);
+
+  const baseRz = sin >= 0 ? profile.rzFront : profile.rzBack;
+  const frontWeight = Math.max(0, sin);
+  const pectoral = profile.chestContour * Math.pow(frontWeight, 1.5) * (0.65 + 0.35 * Math.cos(cos * Math.PI));
+  const chin = profile.jawContour * Math.pow(frontWeight, 2.5);
+
+  const surfX = cos * profile.rx;
+  const surfZ = sin * baseRz + pectoral + chin;
+  const surfR = Math.hypot(surfX, surfZ);
+  const dist = Math.hypot(dx, dz);
+
+  const minR = surfR + clearance;
+  if (dist < minR) {
+    const scale = dist > 1e-5 ? minR / dist : 1;
+    out.x = dx * scale;
+    out.z = profile.zOffset + dz * scale;
+  }
+  return out;
+}
+
 /**
  * Builds a single continuous, watertight BufferGeometry for the entire
  * faceless human bust (lower torso -> chest -> shoulders -> trapezius -> neck -> jaw -> cranium -> crown)

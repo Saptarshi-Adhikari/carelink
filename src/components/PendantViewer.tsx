@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import { Activity, ArrowDown, ArrowLeft, Box, Cuboid, Rotate3D, ScanLine, Volume2 } from "lucide-react";
 import * as THREE from "three";
 import { parts, type PendantPart } from "../data";
-import WearableStage from "./wearable/WearableStage";
+import WearableRig from "./wearable/WearableRig";
 import ExperienceTransition, { type TransitionDirection } from "./wearable/ExperienceTransition";
 import { WEARABLE_CONFIG } from "./wearable/wearableConfig";
 
@@ -350,6 +350,7 @@ export default function PendantViewer() {
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const wearableRigRef = useRef<THREE.Group | null>(null);
   const pendantGroupRef = useRef<THREE.Group | null>(null);
   const wearableGroupRef = useRef<THREE.Group | null>(null);
   const pendingSelectionRef = useRef<string | null>(null);
@@ -512,15 +513,20 @@ export default function PendantViewer() {
             <Canvas shadows dpr={[1, 1.5]} camera={{ position: WEARABLE_CONFIG.camera.wearable.position, fov: 35 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
               <KeyLight />
               <Suspense fallback={null}>
-                {(stage === "wearable" || isTransitioning) && (
-                  <group ref={wearableGroupRef}>
-                    <WearableStage interactive={!isTransitioning} onExplorePendant={enterDeviceStage} />
-                  </group>
-                )}
                 {stage !== "parts" ? (
-                  <group ref={setPendantGroupRef}>
+                  <WearableRig
+                    wearableRigRef={wearableRigRef}
+                    wearableGroupRef={wearableGroupRef}
+                    setPendantGroupRef={setPendantGroupRef}
+                    pendantGroupRef={pendantGroupRef}
+                    showWearable={stage === "wearable" || isTransitioning}
+                    showPendant={true}
+                    interactive={!isTransitioning}
+                    physicsActive={stage === "wearable" && !isTransitioning}
+                    onExplorePendant={enterDeviceStage}
+                  >
                     <ScanMesh wireframe={wireframe} onSelect={handleSelect} onStatus={onModelStatus} />
-                  </group>
+                  </WearableRig>
                 ) : (
                   <ExplodedParts spread={spread} selected={selectedId} library={library} onSelect={handleSelect} />
                 )}

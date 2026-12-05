@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
+import type * as THREE from "three";
 import ProceduralMannequin from "./ProceduralMannequin";
 import NecklaceStrap from "./NecklaceStrap";
 import { WEARABLE_CONFIG } from "./wearableConfig";
@@ -8,6 +9,9 @@ export interface WearableStageProps {
   visible?: boolean;
   opacity?: number;
   interactive?: boolean;
+  physicsActive?: boolean;
+  wearableRigRef?: RefObject<THREE.Group | null>;
+  pendantGroupRef?: RefObject<THREE.Group | null>;
   onExplorePendant: () => void;
 }
 
@@ -15,6 +19,9 @@ export default function WearableStage({
   visible = true,
   opacity = 1,
   interactive = true,
+  physicsActive = true,
+  wearableRigRef,
+  pendantGroupRef,
   onExplorePendant,
 }: WearableStageProps) {
   const [hovered, setHovered] = useState(false);
@@ -41,7 +48,13 @@ export default function WearableStage({
   return (
     <group visible={visible}>
       <ProceduralMannequin opacity={opacity} visible={visible} />
-      <NecklaceStrap opacity={opacity} visible={visible} />
+      <NecklaceStrap
+        active={physicsActive}
+        wearableRigRef={wearableRigRef}
+        pendantGroupRef={pendantGroupRef}
+        opacity={opacity}
+        visible={visible}
+      />
 
       {/* Larger invisible hit target around the pendant for comfortable desktop & mobile tapping */}
       <group position={WEARABLE_CONFIG.pendant.position}>
