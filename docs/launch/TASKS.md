@@ -2,10 +2,10 @@
 
 ## Current Execution State
 
-- **Current Phase:** 8 — Mobile and Responsive Performance
-- **Current Subphase:** 8.1
-- **Last Completed Phase:** Phase 7 — Three.js Asset Optimisation
-- **Next Action:** Execute Phase 8 (when instructed with `continue`)
+- **Current Phase:** 9 — Accessibility and Design System
+- **Current Subphase:** 9.1
+- **Last Completed Phase:** Phase 8 — Mobile and Responsive Performance
+- **Next Action:** Execute Phase 9 (when instructed with `continue`)
 - **Overall Status:** IN_PROGRESS
 
 ## Phase 1 — Demo Integrity and Safety
@@ -66,6 +66,11 @@
 - [x] `TASK-7.2` Add idle-time preloading of Inside-stage GLB assets (`useGLTF.preload`) when entering `device` stage. | Priority: P0 | Status: `DONE`
 - [x] `TASK-7.3` Configure long-lived immutable `Cache-Control` headers for `/models/*` in `vercel.json`. | Priority: P1 | Status: `DONE`
 
+## Phase 8 — Mobile and Responsive Performance
+
+- [x] `TASK-8.1` Disable unwanted camera panning (`enablePan={false}`) and clamp polar angle (`0.12π–0.88π`) in `OrbitControls`. | Priority: P0 | Status: `DONE`
+- [x] `TASK-8.2` Set `touch-action: none` on `.viewer-stage canvas` to prevent page-scroll conflicts during 3D gestures. | Priority: P0 | Status: `DONE`
+
 ## Upcoming Phases
-- **Phase 8:** Mobile and Responsive Performance (`NOT_STARTED`)
+- **Phase 9:** Accessibility and Design System (`NOT_STARTED`)
 - **Phase 4–18:** Planned in `MASTER_PLAN.md` (`NOT_STARTED`)

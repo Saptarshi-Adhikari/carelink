@@ -527,10 +527,13 @@ export default function PendantViewer() {
               <OrbitControls
                 ref={controlsRef}
                 enabled={!isTransitioning}
+                enablePan={false}
                 enableDamping
                 dampingFactor={0.065}
                 minDistance={stage === "wearable" ? 2.1 : 1.7}
                 maxDistance={7}
+                minPolarAngle={Math.PI * 0.12}
+                maxPolarAngle={Math.PI * 0.88}
                 autoRotate={autoRotate && !selectedId && stage !== "wearable" && !isTransitioning}
                 autoRotateSpeed={1.15}
                 onStart={() => setAutoRotate(false)}

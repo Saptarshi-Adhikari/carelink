@@ -982,3 +982,8 @@ h1 em, h2 em, .closing-cta h2 em { color: #618d80; font-weight: 400; }
   background: #17383a;
   color: #fbfaf5;
 }
+
+/* Phase 8 — Mobile touch-action */
+.viewer-stage canvas {
+  touch-action: none;
+}

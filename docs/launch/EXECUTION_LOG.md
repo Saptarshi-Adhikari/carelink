@@ -51,3 +51,9 @@
 - **Files Created:** `vercel.json`
 - **Files Modified:** `src/components/PendantViewer.tsx`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
 - **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); network waterfall & cache header verification (`NOT_TESTED` in terminal-only session).
+
+## Phase 8 — Mobile and Responsive Performance
+- **Date:** 2026-12-05
+- **Subphases Completed:** 8.1–8.2 (`TASK-8.1` through `TASK-8.2`)
+- **Files Modified:** `src/components/PendantViewer.tsx`, `src/styles.css`, `docs/launch/TASKS.md`, `docs/launch/EXECUTION_LOG.md`
+- **Tests:** `pnpm build` (PASS), `git diff --check` (PASS); live mobile device & 1440px–360px viewport testing (`NOT_TESTED` in terminal-only session).
